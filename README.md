@@ -1,6 +1,8 @@
 # Ray–Ghosh Kaotik Sisteminin Analizi ve Güçlendirilmiş Kaotik Çalışma Noktası
 
-*Mühendislikte Kaotik Olaylar ve Çözümleri* dersi dönem ödevi.
+*Mühendislik Sistemlerinde Kaotik Olaylar* dersi dönem ödevi (Dr. Öğr. Üyesi Berkay Emin).
+
+Salimhan Kızılırmak — 260413017 — Lisansüstü Eğitim Enstitüsü, Bilgisayar Mühendisliği ABD, Tezli Yüksek Lisans.
 
 ## Seçilen sistem
 
