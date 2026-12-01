@@ -2,7 +2,7 @@
 
 *Mühendislik Sistemlerinde Kaotik Olaylar* dersi dönem ödevi (Dr. Öğr. Üyesi Berkay Emin).
 
-Salimhan Kızılırmak — 260413017 — Lisansüstü Eğitim Enstitüsü, Bilgisayar Mühendisliği ABD, Tezli Yüksek Lisans.
+Salimhan Kızılırmak — 260413017 — Hitit Üniversitesi, Lisansüstü Eğitim Enstitüsü, Bilgisayar Mühendisliği ABD, Tezli Yüksek Lisans.
 
 ## Seçilen sistem
 
