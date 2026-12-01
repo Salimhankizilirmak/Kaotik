@@ -1,0 +1,14 @@
+# LaTeX ara dosyalari
+rapor/*.aux
+rapor/*.log
+rapor/*.out
+rapor/*.toc
+rapor/*.lof
+rapor/*.lot
+rapor/*.fls
+rapor/*.fdb_latexmk
+rapor/*.synctex.gz
+# Octave/MATLAB
+octave-workspace
+*.asv
+loglar/

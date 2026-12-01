@@ -1,0 +1,22 @@
+(1) a=3.02, b=0.36 kacis zamanlari: [2893 1772 1757 2614]
+    kisa sureli (T=600) lambda1 = 0.0975
+(2) b = 0.35 kesiti (T = 20000):
+    a = 2.965  sinirli = 100000  L = [ 0.0812  0.0001 -0.7354]
+    a = 2.970  sinirli = 100000  L = [ 0.0795  0.0001 -0.7294]
+    a = 2.975  sinirli = 100000  L = [ 0.0840 -0.0001 -0.7325]
+    a = 2.980  sinirli = 100000  L = [ 0.0879  0.0000 -0.7357]
+    a = 2.985  sinirli = 100000  L = [ 0.0119 -0.0000 -0.6074]
+    a = 2.990  sinirli = 100000  L = [ 0.0851 -0.0000 -0.7199]
+    a = 2.995  sinirli = 100000  L = [ 0.0894 -0.0000 -0.7241]
+    a = 3.000  sinirli = 100000  L = [ 0.0890  0.0001 -0.7198]
+    a = 3.005  sinirli = 100000  L = [ 0.0855 -0.0001 -0.7075]
+    a = 3.010  sinirli = 100000  L = [ 0.0786 -0.0002 -0.6868]
+(3) a=3.00, b=0.35 farkli baslangic kosullari:
+    X0 = [0.3 0.2 0.1]  sinirli kalma suresi = 100000
+    X0 = [0.1 0.1 0.1]  sinirli kalma suresi = 100000
+    X0 = [0.2 0.3 -0.1]  sinirli kalma suresi = 100000
+    X0 = [0 0 0]  sinirli kalma suresi = 100000
+    X0 = [0.5 -0.3 0]  sinirli kalma suresi = 85
+    X0 = [-0.1 0.1 0.2]  sinirli kalma suresi = 10
+(4) E1 + (+1)1e-4 u : t = 11.4 aninda iraksadi
+(4) E1 + (-1)1e-4 u : t = 3000'e kadar sinirli, son nokta [-0.357 -0.6339 0.09346]

@@ -1,0 +1,589 @@
+% !TEX program = pdflatex
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------------------------------------------------------------
+%  Bicim: 12 punto, 1.5 satir araligi, A4, Times yazi tipi
+% ---------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[turkish]{babel}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\graphicspath{{sekiller/}}
+\usepackage{float}
+\usepackage{booktabs,multirow,array}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\AtBeginDocument{\shorthandoff{=}}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{6pt}
+\numberwithin{equation}{chapter}
+
+\titleformat{\chapter}[hang]{\normalfont\large\bfseries}{\thechapter.}{0.6em}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\normalfont\normalsize\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\addto\captionsturkish{%
+  \renewcommand{\figurename}{Şekil}%
+  \renewcommand{\tablename}{Tablo}%
+  \renewcommand{\contentsname}{İÇİNDEKİLER}%
+  \renewcommand{\listfigurename}{ŞEKİLLER LİSTESİ}%
+  \renewcommand{\listtablename}{TABLOLAR LİSTESİ}%
+  \renewcommand{\bibname}{KAYNAKLAR}%
+  \renewcommand{\appendixname}{Ek}}
+
+\lstset{language=Matlab,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!60!black},commentstyle=\color{green!40!black},
+  stringstyle=\color{purple},numbers=left,numberstyle=\tiny,
+  frame=single,breaklines=true,showstringspaces=false,
+  linewidth=\textwidth,xleftmargin=1.5em,framexleftmargin=1.5em,
+  literate={ş}{{\c{s}}}1 {ı}{{\i}}1 {ğ}{{\u{g}}}1 {ü}{{\"u}}1 {ö}{{\"o}}1 {ç}{{\c{c}}}1}
+
+% ---------------- Sayisal sonuclar (MATLAB/Octave ciktilari) -------------
+\input{sonuclar_makro}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\DKY}{D_{\mathrm{KY}}}
+
+\begin{document}
+
+% ======================== KAPAK ========================
+\begin{titlepage}
+\begin{center}
+\singlespacing
+{\large \textbf{[ÜNİVERSİTE ADI]}}\\[2pt]
+{\large \textbf{[FAKÜLTE / ENSTİTÜ ADI]}}\\[2pt]
+{\large \textbf{[BÖLÜM ADI]}}\\[3.2cm]
+
+{\Large \textbf{RAY--GHOSH KAOTİK SİSTEMİNİN DİNAMİK ANALİZİ VE DAHA YÜKSEK PARAMETRE DEĞERLERİNDE GÜÇLENDİRİLMİŞ KAOTİK ÇALIŞMA NOKTASININ BELİRLENMESİ}}\\[3cm]
+
+{\large \textbf{Salimhan [SOYADI]}}\\[4pt]
+{\large Öğrenci No: [NUMARA]}\\[2.5cm]
+
+{\large \textbf{Mühendislikte Kaotik Olaylar ve Çözümleri}}\\[4pt]
+{\large Dönem Ödevi}\\[2.5cm]
+
+{\large Ders Sorumlusu: [Unvan] Fatih [SOYADI]}\\[3cm]
+
+{\large [ŞEHİR] -- Aralık 2026}
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+% ======================== OZET ========================
+\chapter*{ÖZET}
+\addcontentsline{toc}{chapter}{ÖZET}
+
+Bu çalışmada Ray ve Ghosh tarafından 2020 yılında önerilen, iki doğrusal olmayan terim içeren üç boyutlu otonom kaotik sistem ele alınmıştır. Sistemin tanıtıldığı makalede yalnızca matematiksel analiz (denge noktaları, Hopf çatallanması, periyot katlanması ve hızlı-yavaş dinamik) yapılmış; elektronik devre gerçeklemesi, şifreleme ya da benzeri bir mühendislik uygulaması sunulmamıştır. Çalışmanın ilk aşamasında sistemin denge noktaları, Jacobian matrisi ve özdeğerleri analitik ve sayısal olarak elde edilmiş, yazarın kullandığı $a=2.9$, $b=0.25$ çalışma noktasındaki çeker MATLAB \texttt{ode45} çözücüsü ile yeniden üretilmiştir. Bu noktada en büyük Lyapunov üsteli $\lambda_1=\LyaA$, Kaplan--Yorke boyutu $\DKY=\DkyA$ olarak hesaplanmıştır. İkinci aşamada $(a,b)$ parametre düzleminde $4131$ noktalık bir Lyapunov haritası çıkarılmış ve $a$ ile $b$ eksenlerinde çatallanma diyagramları çizilmiştir. Tarama sırasında, iki parametre birlikte artırıldığında kaotik bandın yazarın incelediği kesitten daha güçlü kaos üreten bir bölgeye uzandığı görülmüştür. Ancak bu bölgenin sınırına yakın noktalarda kaosun geçici (transient) olduğu, yörüngelerin uzun sürelerde ıraksadığı tespit edilmiştir. Bu nedenle çalışma noktası seçilirken $10^5$ zaman birimi boyunca sınırlı kalma koşulu da aranmış ve sonuçta $a=3.00$, $b=0.35$ noktası önerilmiştir. Bu yeni noktada $\lambda_1=\LyaB$ olup yazarın noktasına göre yaklaşık \%\ArtisYuzde{} daha büyüktür; Lyapunov zamanı $\TlyapA$'dan $\TlyapB$ zaman birimine düşmüştür. Yeni çeker için Kaplan--Yorke boyutu $\DKY=\DkyB$, Grassberger--Procaccia yöntemiyle korelasyon boyutu $D_2=\DtwoB$ olarak bulunmuştur. Ayrıca yeni noktanın, iki denge noktasının eyer-düğüm çatallanmasıyla yok olduğu $a>4(b+1)^3/(27b^2)$ bölgesinde kaldığı, dolayısıyla çekerin tek bir eyer-odak denge noktasına sahip bir faz uzayında oluştuğu gösterilmiştir.
+
+\noindent\textbf{Anahtar Kelimeler:} Kaotik sistem, Lyapunov üstelleri, çatallanma, Kaplan--Yorke boyutu, korelasyon boyutu, parametre taraması.
+
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+
+This work studies the three-dimensional autonomous chaotic system with two nonlinear terms proposed by Ray and Ghosh in 2020. The original paper is purely mathematical; no circuit realisation, encryption scheme or other engineering application is reported. The equilibria, the Jacobian and its eigenvalues are derived, and the chaotic attractor at the authors' operating point $a=2.9$, $b=0.25$ is reproduced with MATLAB \texttt{ode45}, giving $\lambda_1=\LyaA$ and $\DKY=\DkyA$. A two-parameter Lyapunov map with 4131 grid points and one-parameter bifurcation diagrams show that, when both parameters are increased, the chaotic band extends to a region with considerably stronger chaos. Points very close to the boundary crisis turn out to support only transient chaos, so a long-time boundedness test ($10^5$ time units) was added to the selection procedure. The proposed operating point $a=3.00$, $b=0.35$ yields $\lambda_1=\LyaB$, about \ArtisYuzde\% larger than the authors' value, with a Kaplan--Yorke dimension of $\DkyB$ and a correlation dimension of $D_2=\DtwoB$. At this point the system has a single saddle-focus equilibrium, since two of the three equilibria have already disappeared through a saddle-node bifurcation.
+
+\noindent\textbf{Keywords:} Chaotic system, Lyapunov exponents, bifurcation, Kaplan--Yorke dimension, correlation dimension, parameter scan.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{SİMGELER VE KISALTMALAR}
+\addcontentsline{toc}{chapter}{SİMGELER VE KISALTMALAR}
+\begin{tabular}{@{}p{2.6cm}l@{}}
+$a,\ b$ & Sistem parametreleri \\
+$E_i$ & $i$. denge noktası \\
+$J$ & Jacobian matrisi \\
+$\lambda_i$ & $i$. Lyapunov üsteli (ya da bağlama göre özdeğer) \\
+$\DKY$ & Kaplan--Yorke (Lyapunov) boyutu \\
+$D_2$ & Korelasyon boyutu \\
+$C(r)$ & Korelasyon toplamı \\
+$T_\lambda$ & Lyapunov zamanı, $1/\lambda_1$ \\
+RK4 & Dördüncü mertebe Runge--Kutta yöntemi \\
+GP & Grassberger--Procaccia algoritması \\
+ODE & Adi diferansiyel denklem
+\end{tabular}
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+% ======================== 1. GIRIS ========================
+\chapter{Giriş}
+
+Belirlenimci (deterministik) bir sistemin, gürültü ya da rastgele bir girdi olmaksızın düzensiz ve öngörülemez görünen davranış sergileyebileceği Lorenz'in 1963 yılındaki çalışmasından bu yana bilinmektedir \cite{lorenz1963}. Lorenz sisteminin ardından Rössler \cite{rossler1976}, Chen \cite{chen1999} ve Lü \cite{lu2002} sistemleri gibi çok sayıda üç boyutlu kaotik akış önerilmiş; Sprott ise yalnızca birkaç terimden oluşan cebirsel olarak basit kaotik akışların sistematik bir listesini çıkarmıştır \cite{sprott1994}. Bu sistemlerin önemli bir kısmı daha sonra devre tasarımı, güvenli haberleşme, rastgele sayı üretimi ve görüntü şifreleme gibi alanlarda kullanılmıştır.
+
+Yeni bir kaotik sistem önerildiğinde genellikle iki tür çalışma yapılır. Birincisi sistemin dinamik özelliklerinin (denge noktaları, kararlılık, çatallanmalar, Lyapunov üstelleri) ortaya konmasıdır. İkincisi ise sistemin bir mühendislik problemine uygulanmasıdır. Bu ödevde, ikinci türden bir çalışmanın henüz yapılmadığı, yani literatürde yalnızca matematiksel olarak tanıtılmış bir sistemin seçilmesi istenmiştir. Bu amaçla Ray ve Ghosh'un \textit{International Journal of Bifurcation and Chaos} dergisinde yayımlanan ``Another new chaotic system: bifurcation and chaos control'' başlıklı makalesi \cite{ray2020} seçilmiştir. Söz konusu makalede sistemin denge noktaları, Hopf çatallanmasının birinci Lyapunov katsayısı, periyot katlanması yoluyla kaosa geçiş ve bir zaman ölçeği parametresi eklenerek kaosun bastırılması incelenmiştir. Makalede herhangi bir devre gerçeklemesi, şifreleme ya da başka bir uygulama bulunmamaktadır. Makaledeki ``kaos kontrolü'' bölümü de bir uygulama değil, denklemlere eklenen $\epsilon$ parametresinin teorik etkisinin incelenmesidir.
+
+Yazarlar analizlerinin büyük kısmını $b=0.25$ sabit tutularak $a$ parametresinin değiştirildiği tek boyutlu bir kesit üzerinde yapmış ve kaotik çeker örneği olarak $a=2.9$ değerini kullanmıştır. Bu kesitte $a\approx3.037$ değerinde bir sınır krizi (boundary crisis) meydana gelmekte ve çeker yok olmaktadır \cite{ray2020,grebogi1983}. Dolayısıyla yalnızca $a$'yı artırarak daha güçlü bir kaos elde etmek bu kesitte mümkün değildir. Bu çalışmanın temel sorusu, iki parametre birlikte daha yüksek değerlere doğru tarandığında yazarın çalışma noktasından daha güçlü kaos üreten ve uzun süre kararlı biçimde gözlenebilen bir çalışma noktasının bulunup bulunamayacağıdır.
+
+Raporun geri kalanı şöyle düzenlenmiştir: Bölüm~\ref{bol:model}'de sistemin matematiksel modeli, denge noktaları ve Jacobian özdeğerleri verilmiştir. Bölüm~\ref{bol:yontem}'de kullanılan sayısal yöntemler özetlenmiştir. Bölüm~\ref{bol:yazar}'de yazarın çalışma noktası yeniden üretilmiş, Bölüm~\ref{bol:tarama}'da parametre taraması ve yeni çalışma noktasının seçimi anlatılmıştır. Bölüm~\ref{bol:boyut}'da fraktal boyut hesapları, Bölüm~\ref{bol:sonuc}'da ise sonuçlar yer almaktadır. Ek~A'da sistemin özet bilgi formu, Ek~B'de ise MATLAB kodlarının temel kısımları verilmiştir.
+
+% ======================== 2. MODEL ========================
+\chapter{Seçilen Sistem ve Matematiksel Model}\label{bol:model}
+
+\section{Diferansiyel denklemler}
+
+Ray--Ghosh sistemi aşağıdaki üç adi diferansiyel denklemle tanımlanır \cite{ray2020}:
+\begin{equation}\label{eq:sistem}
+\begin{aligned}
+\dot{x} &= -x + y + z,\\
+\dot{y} &= xy - z,\\
+\dot{z} &= -axz + y + b.
+\end{aligned}
+\end{equation}
+Burada $x,y,z$ durum değişkenleri, $a>0$ ve $b>0$ ise sistem parametreleridir. Sistemde yalnızca iki doğrusal olmayan terim ($xy$ ve $xz$) bulunur; sabit terim $b$ ise sistemin simetrisini bozar. Lorenz ya da Chen sistemlerinden farklı olarak $(x,y,z)\to(-x,-y,z)$ türünde bir simetri yoktur ve çeker tek sarmallıdır (single-scroll).
+
+Vektör alanının diverjansı
+\begin{equation}\label{eq:div}
+\nabla\cdot\mathbf{f}=\frac{\partial\dot x}{\partial x}+\frac{\partial\dot y}{\partial y}+\frac{\partial\dot z}{\partial z} = -1 + x - ax = -1+(1-a)\,x
+\end{equation}
+şeklindedir. Diverjans durum değişkeni $x$'e bağlı olduğundan sistem her yerde düzgün sönümlü (uniformly dissipative) değildir; $a>1$ için $x<-1/(a-1)$ bölgesinde hacim genişler. Ancak çeker üzerinde alınan zaman ortalaması negatiftir ve bu ortalama Lyapunov üstellerinin toplamına eşit olmalıdır. Bu eşitlik Bölüm~\ref{bol:tarama}'da sayısal sonuçların tutarlılığını kontrol etmek için kullanılmıştır.
+
+\section{Denge noktaları}
+
+Denge noktaları $\dot x=\dot y=\dot z=0$ koşulundan bulunur. Birinci denklemden $z=x-y$, ikinci denklemden ise $z=xy$ elde edilir. Bu iki ifade eşitlenirse $x-y=xy$, yani
+\begin{equation}
+y=\frac{x}{1+x},\qquad z=\frac{x^2}{1+x}
+\end{equation}
+bulunur. Bunlar üçüncü denklemde yerine konup $(1+x)$ ile çarpıldığında denge noktalarının $x$ koordinatlarını veren kübik denklem elde edilir:
+\begin{equation}\label{eq:kubik}
+p(x)=a x^3-(b+1)\,x-b=0 .
+\end{equation}
+Kübik denklemin üç reel kökü olması için diskriminantın pozitif olması gerekir. Bu koşul
+\begin{equation}\label{eq:ac}
+a < a_c(b)=\frac{4(b+1)^3}{27\,b^2}
+\end{equation}
+şeklinde yazılabilir \cite{ray2020}. $a=a_c(b)$ eğrisi üzerinde iki kök çakışır; yani bu eğri iki denge noktasının çarpışıp yok olduğu eyer-düğüm (saddle-node) çatallanma eğrisidir. Çakışan kök, $p'(x)=0$ koşulundan $x_g=-\sqrt{(b+1)/(3a)}$ olarak bulunur. Makaledeki gösterimle uyumlu olması için denge noktaları $E_1$ (pozitif kök), $E_2$ (en negatif kök) ve $E_3$ (ortadaki negatif kök) şeklinde adlandırılmıştır.
+
+\section{Jacobian matrisi ve özdeğerler}
+
+Sistemin $(x,y,z)$ noktasındaki Jacobian matrisi
+\begin{equation}\label{eq:jacobian}
+J=\begin{bmatrix}
+-1 & 1 & 1\\
+y & x & -1\\
+-az & 1 & -ax
+\end{bmatrix}
+\end{equation}
+olup karakteristik denklemi
+\begin{equation}
+\det(\lambda I-J)=\lambda^3+c_2\lambda^2+c_1\lambda+c_0=0
+\end{equation}
+biçimindedir. Katsayılar genel bir $(x,y,z)$ noktası için
+\begin{equation}
+\begin{aligned}
+c_2 &= 1+(a-1)\,x,\\
+c_1 &= 1-x-y+ax+az-ax^2,\\
+c_0 &= -\det J = 1-y-az-ax^2-axy-axz
+\end{aligned}
+\end{equation}
+olarak bulunur. Denge noktalarında $y=x/(1+x)$ ve $z=x^2/(1+x)$ yazılırsa katsayılar yalnızca $x^*$'e bağlı hale gelir:
+\begin{equation}
+\begin{aligned}
+c_2 &= 1-x^*+ax^*,\\
+c_1 &= \frac{1-ax^{*3}+(a-1)x^{*2}+(a-1)x^*}{1+x^*},\\
+c_0 &= \frac{1-3ax^{*2}-2ax^{*3}}{1+x^*}.
+\end{aligned}
+\end{equation}
+Bu ifadeler makalede verilen katsayılarla aynıdır \cite{ray2020}. Routh--Hurwitz ölçütüne göre bir denge noktasının kararlı olması için $c_2>0$, $c_0>0$ ve $c_2c_1>c_0$ koşullarının birlikte sağlanması gerekir. Örneğin yazarın çalışma noktasında $E_3$ için $c_2=0.5683$, $c_1=0.9063$, $c_0=0.8009$ bulunur. İlk iki koşul sağlanmakla birlikte $c_2c_1-c_0=-0.2858<0$ olduğundan $E_3$ kararsızdır. Yazarlar $b=0.25$ için $E_3$ noktasının $a^*\approx1.524$ değerinde Hopf çatallanmasıyla kararlılığını kaybettiğini göstermiştir \cite{ray2020}.
+
+İki çalışma noktası için denge noktaları ve özdeğerler Tablo~\ref{tab:denge}'de verilmiştir. Bu değerler Ek~B'deki \texttt{denge\_noktalari.m} fonksiyonu ile hesaplanmıştır.
+
+\begin{table}[H]
+\centering
+\caption{Yazarın ve bu çalışmada önerilen çalışma noktalarındaki denge noktaları ve Jacobian özdeğerleri.}\label{tab:denge}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Parametre & Denge noktası & Özdeğerler & Tür \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{$a=2.90$\\$b=0.25$\\(yazar)}}
+ & $E_1=(0.7400,\ 0.4253,\ 0.3147)$ & $0.8568,\ -1.6314\pm1.1998i$ & Eyer-odak \\
+ & $E_2=(-0.5127,\ -1.0523,\ 0.5396)$ & $0.4870,\ -0.2564\pm1.4368i$ & Eyer-odak \\
+ & $E_3=(-0.2272,\ -0.2940,\ 0.0668)$ & $-0.7607,\ 0.0962\pm1.0215i$ & Eyer-odak \\
+\midrule
+\shortstack[l]{$a=3.00$, $b=0.35$\\(yeni)} & $E_1=(0.7749,\ 0.4366,\ 0.3383)$ & $0.9079,\ -1.7289\pm1.2153i$ & Eyer-odak \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tablodaki en dikkat çekici sonuç, yeni çalışma noktasında yalnızca tek bir denge noktasının bulunmasıdır. $b=0.35$ için eşik değer $a_c(0.35)=2.9755$ olup $a=3.00$ bu değerin biraz üzerindedir. Başka bir deyişle, yazarın noktasında çekerin içinde yer alan $E_3$ ile ona komşu $E_2$ noktası, yeni noktada eyer-düğüm çatallanmasıyla yok olmuştur. Bu durumun çekerin yapısı üzerindeki etkisi Bölüm~\ref{sec:yenicalisma}'da tartışılmıştır.
+
+% ======================== 3. YONTEM ========================
+\chapter{Sayısal Yöntemler}\label{bol:yontem}
+
+Bütün hesaplamalar MATLAB dilinde yazılan kodlarla yapılmıştır. Kodlar MATLAB ile birlikte GNU Octave 8.4 üzerinde de değiştirilmeden çalıştırılabilecek şekilde yazılmıştır. Raporda verilen şekiller ve sayısal değerler bu kodların doğrudan çıktılarıdır. Kod listesi Ek~B'de yer almaktadır.
+
+\section{Sayısal integrasyon}
+
+Faz portreleri, zaman serileri ve korelasyon boyutu için gereken yörüngeler MATLAB'in \texttt{ode45} çözücüsü ile elde edilmiştir. \texttt{ode45}, Dormand--Prince'in gömülü 4(5). mertebe Runge--Kutta formülünü kullanan, adım boyunu yerel hata tahminine göre ayarlayan bir çözücüdür \cite{dormand1980,shampine1997}. Kaotik yörüngelerde hata hızla büyüdüğü için göreli ve mutlak tolerans değerleri sırasıyla $10^{-9}$ ve $10^{-11}$, en büyük adım boyu ise $0.05$ olarak seçilmiştir. Çekere ait olmayan geçiş bölümünü atmak için ilk $300$ zaman birimi grafiklere dahil edilmemiştir.
+
+Lyapunov üstelleri ve çatallanma diyagramları için ise sabit adımlı klasik dördüncü mertebe Runge--Kutta (RK4) yöntemi $h=0.01$ adım boyu ile kullanılmıştır. Sabit adım tercih edilmesinin nedeni, varyasyonel denklemlerin her adımda sistemle aynı zaman noktalarında çözülmesinin ve Gram--Schmidt işleminin eşit aralıklarla yapılabilmesinin gerekmesidir. Bunun yanı sıra kod, parametre taramalarında yüzlerce ya da binlerce $(a,b)$ çiftini vektör işlemleriyle aynı anda integre edebilecek şekilde yazılmıştır. Bu yaklaşım, 4131 noktalık Lyapunov haritasının makul bir sürede hesaplanmasını sağlamıştır. Adım boyunun yeterliliğini kontrol etmek için yazarın çalışma noktasında hesap $h=0.005$ ile de tekrarlanmıştır. İki adım boyu arasında $\lambda_1$ değerindeki fark $0.002$'nin altında kalmıştır ve bu farkın büyük kısmı adım boyundan değil, ortalamanın sonlu bir sürede alınmasından kaynaklanmaktadır.
+
+\section{Lyapunov üstellerinin hesaplanması}
+
+Lyapunov spektrumu Benettin ve arkadaşlarının \cite{benettin1980} ve Wolf ve arkadaşlarının \cite{wolf1985} tarif ettiği yöntemle hesaplanmıştır. Sistem \eqref{eq:sistem} ile birlikte varyasyonel denklemler
+\begin{equation}
+\dot{\mathbf{v}}_k = J(\mathbf{x}(t))\,\mathbf{v}_k,\qquad k=1,2,3
+\end{equation}
+integre edilir. Başlangıçta $\mathbf{v}_k$ vektörleri birim matrisin sütunları olarak alınır. Her $10$ adımda bir (yani $\Delta t = 0.1$ aralıklarla) vektörler Gram--Schmidt işlemiyle ortonormal hale getirilir ve $k$. vektörün ortogonalleştirme sonrası normu $\|\mathbf{v}_k\|$ kaydedilir. $N$ yeniden normalleştirme sonunda Lyapunov üstelleri
+\begin{equation}
+\lambda_k = \frac{1}{N\Delta t}\sum_{j=1}^{N}\ln\|\mathbf{v}_k^{(j)}\|
+\end{equation}
+şeklinde hesaplanır. Çalışma noktalarındaki kesin değerler için $500$ zaman birimi geçiş süresinden sonra $5000$ zaman birimi boyunca ortalama alınmıştır. Akış sistemlerinde üstellerden birinin sıfır olması beklenir; bu değerin sayısal olarak $10^{-4}$ mertebesinde çıkması hesabın yakınsadığını gösteren bir ölçüt olarak kullanılmıştır.
+
+\section{Çatallanma diyagramları}
+
+Çatallanma diyagramları için her parametre değerinde $600$ zaman birimi geçiş süresi atıldıktan sonra $400$ zaman birimi boyunca $x(t)$'nin yerel maksimumları kaydedilmiştir. Maksimum değerler, ardışık üç örnek üzerinden parabolik interpolasyon ile düzeltilmiştir. Bu yöntem, $\dot x=0$ yüzeyi üzerinde tanımlanan bir Poincaré kesitine denktir. Iraksayan yörüngeler ($|x|>10^3$) diyagramdan çıkarılmıştır.
+
+\section{Kaplan--Yorke boyutu}
+
+Kaplan--Yorke (Lyapunov) boyutu, Lyapunov üstelleri büyükten küçüğe sıralandığında
+\begin{equation}\label{eq:dky}
+\DKY = j + \frac{\sum_{i=1}^{j}\lambda_i}{|\lambda_{j+1}|}
+\end{equation}
+bağıntısı ile tanımlanır. Burada $j$, $\sum_{i=1}^{j}\lambda_i\ge0$ koşulunu sağlayan en büyük tam sayıdır \cite{kaplan1979}. Üç boyutlu dağıtıcı bir kaotik akışta $\lambda_1>0$, $\lambda_2=0$, $\lambda_3<0$ olduğundan $j=2$ olur ve $\DKY=2+(\lambda_1+\lambda_2)/|\lambda_3|$ şeklinde hesaplanır.
+
+\section{Korelasyon boyutu}
+
+Korelasyon boyutu Grassberger--Procaccia algoritması ile hesaplanmıştır \cite{grassberger1983}. Çeker üzerinden $\Delta t=0.5$ aralıklarla $M=10000$ nokta alınmış ve korelasyon toplamı
+\begin{equation}
+C(r)=\frac{1}{N_p}\sum_{i}\sum_{j>i+w}\Theta\big(r-\|\mathbf{x}_i-\mathbf{x}_j\|\big)
+\end{equation}
+ile hesaplanmıştır. Burada $\Theta$ Heaviside basamak fonksiyonu, $N_p$ hesaba katılan nokta çifti sayısıdır. Zamanca birbirine çok yakın noktaların yapay bir korelasyon oluşturmasını önlemek için $w=10$ örneklik (5 zaman birimi) bir Theiler penceresi kullanılmıştır \cite{theiler1986}. Korelasyon boyutu, küçük $r$ değerlerinde $C(r)\propto r^{D_2}$ ilişkisinden, $\log C$--$\log r$ eğrisinin doğrusal bölgesindeki eğim olarak bulunur. Ölçekleme bölgesi yerel eğim grafiği incelenerek $0.004\le r\le0.05$ olarak seçilmiştir.
+
+% ======================== 4. YAZAR ========================
+\chapter{Yazarın Çalışma Noktasında Sistem Dinamiği}\label{bol:yazar}
+
+Sayısal kodların doğruluğunu kontrol etmenin en güvenilir yolu, yazarın raporladığı sonuçları yeniden üretmektir. Bu amaçla önce makaledeki çalışma noktası olan $a=2.9$, $b=0.25$ değerleri ve $(x_0,y_0,z_0)=(0.3,\,0.2,\,0.1)$ başlangıç koşulu kullanılmıştır. Elde edilen faz portreleri Şekil~\ref{fig:fazyazar}'de görülmektedir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{faz_yazar.png}
+\caption{Yazarın çalışma noktasında ($a=2.90$, $b=0.25$) \texttt{ode45} ile elde edilen faz portreleri: (a) $x$--$y$, (b) $x$--$z$, (c) $y$--$z$ düzlemleri ve (d) üç boyutlu faz uzayı.}\label{fig:fazyazar}
+\end{figure}
+
+Çeker, makalenin Şekil~3 ve Şekil~4'ünde verilen tek sarmallı yapıyla uyumludur ve kararsız odak $E_3=(-0.2272,-0.2940,0.0668)$ etrafında dönerek genişleyen, ardından katlanarak içeri geri dönen yörüngelerden oluşur. Bu davranış, Rössler tipi çekerlerdeki ``esneme ve katlama'' (stretching and folding) mekanizmasının tipik bir örneğidir.
+
+$b=0.25$ kesitinde $a$ parametresine göre hesaplanan çatallanma diyagramı ve Lyapunov üstelleri Şekil~\ref{fig:catb025}'te verilmiştir. Diyagramda $a\approx2.49$ değerinde ilk periyot katlanması, $a\approx2.72$ değerinde ikinci periyot katlanması gözlenmekte, katlanmaların birikme noktasından sonra kaotik bölgeye girilmektedir. Bu değerler makalede verilen $2.491$ ve $2.7234$ değerleriyle uyumludur \cite{ray2020}. Kaotik bölge içinde periyodik pencereler bulunmakta, $a\approx\KrizA$ civarında ise çeker sınır krizi ile yok olmakta ve yörüngeler sonsuza gitmektedir. Bu kesitte hesaplanan en büyük $\lambda_1$ değeri $\MaxLkesitA$ olup krize çok yakın bir noktada ($a=\MaxAkesitA$) elde edilmektedir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{catallanma_a_b025.png}
+\caption{$b=0.25$ kesitinde (a) $x$'in yerel maksimumlarının $a$'ya göre çatallanma diyagramı ve (b) en büyük iki Lyapunov üsteli. Kesikli çizgi yazarın çalışma noktası olan $a=2.9$'u göstermektedir.}\label{fig:catb025}
+\end{figure}
+
+Yazarın noktasında $5000$ zaman birimi boyunca hesaplanan Lyapunov spektrumu
+\[
+(\lambda_1,\lambda_2,\lambda_3)=(\LyaA,\ \LybA,\ \LycA)
+\]
+şeklindedir. Üstellerin toplamı $\SumA$ olup çeker üzerinde ortalaması alınan diverjans değeri $\langle\nabla\cdot\mathbf f\rangle=\DivA$ ile uyumludur. Bu sonuç, Lyapunov hesabının ve integrasyonun tutarlı olduğunu göstermektedir. Kaplan--Yorke boyutu \eqref{eq:dky} bağıntısından $\DKY=\DkyA$ bulunmuştur.
+
+% ======================== 5. TARAMA ========================
+\chapter{Parametre Taraması ve Yeni Çalışma Noktası}\label{bol:tarama}
+
+\section{İki parametreli Lyapunov haritası}
+
+Ödevin ana amacı, yazarın kullandığı standart değerlerden daha yüksek parametre değerlerine doğru ilerleyerek daha şiddetli kaos üreten bir çalışma noktası bulmaktır. Bu amaçla önce geniş bir ön tarama yapılmıştır (Şekil~\ref{fig:ontarama}). İlk bölgede $a\in[0.5,\,8]$, $b\in[0.01,\,1.5]$ aralığı $76\times75$ noktalık, ikinci bölgede ise yüksek $a$ değerlerini görmek için $a\in[4,\,40]$, $b\in[0.005,\,0.3]$ aralığı $73\times60$ noktalık bir ızgara ile taranmıştır. Bu ön taramada her nokta için yalnızca $500$ zaman birimi ortalama alındığından değerler kabadır; amaç kaotik bölgelerin yerini görmektir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{on_tarama.png}
+\caption{Ön tarama: (a) $a\in[0.5,8]$, $b\in[0.01,1.5]$ ve (b) $a\in[4,40]$, $b\in[0.005,0.3]$ bölgelerinde en büyük Lyapunov üsteli. Gri bölgeler $(0.3,0.2,0.1)$ başlangıç koşulundan ıraksayan yörüngeleri, beyaz bölgeler kararlı denge ya da periyodik çözümleri göstermektedir. Kesikli çizgi eyer-düğüm eğrisidir.}\label{fig:ontarama}
+\end{figure}
+
+Ön tarama, kaotik davranışın yalnızca $a\approx2.6$--$3.3$ ve $b\approx0.2$--$0.38$ aralığında kalan dar ve hilal biçimli bir bantta belirgin olduğunu göstermiştir. Bu bandın sağında ve üstünde kalan geniş bölgede yörüngeler sonsuza gitmektedir. Yüksek $a$ değerlerinde ($a\approx6$--$13$, $b\approx0.06$--$0.18$) eyer-düğüm eğrisinin altında uzanan ince bir bant boyunca yer yer pozitif $\lambda_1$ veren noktalar görülmektedir. Ancak bu bölgedeki en büyük değer $\lambda_1\approx0.056$ olup yazarın noktasındaki değerle aynı düzeydedir. $a\gtrsim20$ için ise taranan bütün noktalarda yörüngeler ıraksamaktadır. Yani bu sistemde $a$'yı tek başına büyütmek kaosu güçlendirmemektedir. Bu yüzden ayrıntılı tarama hilal biçimli bant üzerinde yoğunlaştırılmıştır.
+
+Şekil~\ref{fig:harita}'da $a\in[2.5,\,3.3]$ ve $b\in[0.20,\,0.40]$ aralığında $0.01\times0.004$ çözünürlüklü $81\times51=4131$ noktalık ızgara üzerinde hesaplanan en büyük Lyapunov üsteli görülmektedir. Beyaz bölgeler ıraksayan yörüngeleri, açık renkli bölgeler ise denge noktası ya da periyodik çözümleri ($\lambda_1\le0$) göstermektedir. Haritada mavi kesikli çizgi \eqref{eq:ac} ile verilen eyer-düğüm eğrisidir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{lyapunov_haritasi.png}
+\caption{$(a,b)$ düzleminde en büyük Lyapunov üsteli $\lambda_1$. Daire yazarın çalışma noktasını ($a=2.90$, $b=0.25$), yıldız bu çalışmada önerilen noktayı ($a=3.00$, $b=0.35$) göstermektedir. Kesikli çizgi $a_c(b)=4(b+1)^3/(27b^2)$ eyer-düğüm eğrisidir.}\label{fig:harita}
+\end{figure}
+
+Haritadan iki önemli sonuç çıkmaktadır. Birincisi, kaotik bant $b$ arttıkça yukarı doğru eğilmekte ve en koyu renkli (en büyük $\lambda_1$) bölge yazarın noktasının sağ üstünde, yaklaşık $a\approx2.95$--$3.05$, $b\approx0.34$--$0.36$ aralığında toplanmaktadır. Yani daha şiddetli kaos için her iki parametrenin de artırılması gerekmektedir. İkincisi, bu bölge eyer-düğüm eğrisinin hemen sağında, yani tek denge noktasının bulunduğu tarafta yer almaktadır.
+
+\section{Geçici kaos sorunu ve seçim ölçütü}
+
+Şekil~\ref{fig:harita}'daki haritada en büyük değer $a=3.02$, $b=0.36$ noktasında $\lambda_1\approx\GeciciL$ olarak görülmektedir. Ancak bu nokta daha uzun integrasyonla kontrol edildiğinde, yörüngenin bir süre kaotik davrandıktan sonra aniden çekerden kaçarak sonsuza gittiği görülmüştür. Dört farklı başlangıç koşulu için kaçış zamanları $\GeciciZaman$ zaman birimi olarak ölçülmüştür. Haritadaki her nokta yalnızca $900$ zaman birimi integre edildiği için bu kaçış haritada görünmemektedir. Bu davranış, sınır krizinin hemen ötesinde görülen geçici kaosun (transient chaos) tipik bir örneğidir \cite{grebogi1983}: Kriz sonrasında çeker yerine, içinden yörüngelerin bir süre sonra sızdığı kaotik bir eyer (chaotic saddle) kalır. Kısa süreli Lyapunov hesabı bu durumda yanıltıcı biçimde büyük bir $\lambda_1$ verebilir.
+
+Bu gözlem üzerine çalışma noktası seçimi için şu ölçütler belirlenmiştir:
+\begin{enumerate}[label=(\roman*),itemsep=0pt,topsep=2pt]
+\item $(0.3,0.2,0.1)$ ve $(0.1,0.1,0.1)$ başlangıç koşullarından başlayan yörüngeler en az $10^5$ zaman birimi boyunca sınırlı kalmalıdır,
+\item bu koşulu sağlayan noktalar arasında $\lambda_1$ en büyük olmalıdır,
+\item seçilen nokta, ızgaranın tek bir hücresinde kalan izole bir tepe değil, komşularıyla birlikte yüksek $\lambda_1$ değerine sahip bir bölgenin içinde olmalıdır.
+\end{enumerate}
+Bu ölçütlerle haritanın en koyu bölgesi yeniden incelenmiş ve $b=0.35$ doğrultusunda $a\in[2.965,\,3.010]$ aralığındaki noktalar için $10^5$ zaman birimlik sınırlılık testi ile $20000$ zaman birimlik Lyapunov hesabı yapılmıştır. Sonuçlar Tablo~\ref{tab:secim}'de verilmiştir.
+
+\begin{table}[H]
+\centering
+\caption{$b=0.35$ doğrultusunda uzun süreli doğrulama ($T=20000$, sınırlılık testi $10^5$ zaman birimi).}\label{tab:secim}
+\renewcommand{\arraystretch}{1.15}
+\input{secim_tablosu}
+\end{table}
+
+Tablodaki noktaların hepsi $10^5$ zaman birimi boyunca sınırlı kalmış, $\lambda_1$ değerleri $a\approx2.98$--$3.00$ aralığında en yüksek düzeye çıkmıştır. Aradaki $a=2.985$ değerinde $\lambda_1$'in belirgin biçimde düşmesi, kaotik bölge içindeki dar bir periyodik pencereye karşılık gelmektedir. Sonuçların küçük bir parametre kaymasına karşı duyarlı olmaması ve kolay hatırlanması için yeni çalışma noktası
+\[
+a=3.00,\qquad b=0.35
+\]
+olarak seçilmiştir. Bu noktada $(0.3,0.2,0.1)$, $(0.1,0.1,0.1)$, $(0.2,0.3,-0.1)$ ve $(0,0,0)$ başlangıç koşullarından başlayan yörüngelerin tamamı $10^5$ zaman birimi boyunca sınırlı kalmış ve aynı çekere yerleşmiştir.
+
+\section{Tek parametreli kesitler}
+
+Yeni noktanın çevresindeki dinamiği görmek için iki kesit daha incelenmiştir. Şekil~\ref{fig:catb035}'da $b=0.35$ sabitken $a$'ya göre çatallanma diyagramı, Şekil~\ref{fig:cata300}'da ise $a=3.00$ sabitken $b$'ye göre çatallanma diyagramı verilmiştir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{catallanma_a_b035.png}
+\caption{$b=0.35$ kesitinde (a) $a$'ya göre çatallanma diyagramı ve (b) Lyapunov üstelleri. Kesikli çizgi $a=3.00$ değerini göstermektedir.}\label{fig:catb035}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{catallanma_b_a300.png}
+\caption{$a=3.00$ kesitinde (a) $b$'ye göre çatallanma diyagramı ve (b) Lyapunov üstelleri. Kesikli çizgi $b=0.35$ değerini göstermektedir.}\label{fig:cata300}
+\end{figure}
+
+$b=0.35$ kesitinde de kaosa periyot katlanmasıyla geçilmektedir; ancak bu kesitte kaotik bölge daha geniş bir $a$ aralığına yayılmakta ve $\lambda_1$ değerleri $b=0.25$ kesitine göre belirgin biçimde daha yüksek seyretmektedir. Bu kesitteki en büyük değer $\lambda_1=\MaxLkesitB$ ($a=\MaxAkesitB$) olarak hesaplanmıştır. Ancak kesit hesaplarında her nokta için $1500$ zaman birimi ortalama alındığından tek tek değerlerde $\pm0.01$ civarında dalgalanma bulunmaktadır. Nitekim Tablo~\ref{tab:secim}'deki uzun hesapta $a=2.975$ için $\lambda_1$ değeri $0.084$ civarına inmektedir. Bu nedenle nokta seçiminde kesit eğrisindeki tekil tepeler yerine uzun süreli hesaplar esas alınmıştır. $a=3.00$ kesiti daha karmaşık bir görünüm sunmaktadır. $b\approx0.21$--$0.265$ aralığında yazarın incelediği bandın devamı olan, $\lambda_1$ değeri $0.05$ civarında kalan bir kaotik bölge bulunmaktadır. Bunu, $(0.3,0.2,0.1)$ başlangıç koşulundan çıkan yörüngelerin ıraksadığı ve içinde yalnızca birkaç küçük periyodik ada bulunan $b\approx0.265$--$0.33$ aralığı izlemektedir. Bu boşluk, Şekil~\ref{fig:harita}'daki hilalin iç kısmındaki ıraksama bölgesine karşılık gelir. $b\approx0.33$'ten sonra ikinci kaotik bölgeye girilmekte, burada $\lambda_1$ değerleri $0.08$--$0.10$ düzeyine çıkmakta ve $b\approx\KrizB$ civarında çeker bir sınır kriziyle yok olmaktadır. Bu kesitteki en büyük $\lambda_1$ değeri $\MaxLkesitBb$ ($b=\MaxBkesitBb$) olarak bulunmuştur. Bu bölge ayrıca uzun integrasyonla kontrol edilmiş ve $b=0.354$--$0.356$ için $\lambda_1\approx0.092$ elde edilmiştir. Yani $b$ biraz daha artırılarak $\lambda_1$ birkaç yüzde daha yükseltilebilmektedir. Ancak bu değerler kriz noktasına ($b\approx\KrizB$) çok yakındır ve parametrelerdeki küçük bir sapma sistemi geçici kaos bölgesine taşıyabilir. Pratik bir çalışma noktasında bu tür bir güvenlik payının bırakılması gerektiği düşünülerek $b=0.35$ değeri tercih edilmiştir.
+
+\section{Yeni çalışma noktasında çeker}\label{sec:yenicalisma}
+
+$a=3.00$, $b=0.35$ noktasında yazarla aynı başlangıç koşulu kullanılarak elde edilen faz portreleri Şekil~\ref{fig:fazyeni}'te, iki çekerin aynı eksenler üzerinde karşılaştırılması ise Şekil~\ref{fig:karsilastirma}'te verilmiştir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{faz_yeni.png}
+\caption{Yeni çalışma noktasında ($a=3.00$, $b=0.35$) \texttt{ode45} ile elde edilen faz portreleri: (a) $x$--$y$, (b) $x$--$z$, (c) $y$--$z$ düzlemleri ve (d) üç boyutlu faz uzayı.}\label{fig:fazyeni}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{faz_karsilastirma.png}
+\caption{Yazarın çekeri (mavi) ile yeni çalışma noktasındaki çekerin (kırmızı) karşılaştırılması.}\label{fig:karsilastirma}
+\end{figure}
+
+Yeni çeker, yazarın çekerine göre faz uzayında daha geniş bir bölgeyi kaplamaktadır. Özellikle $y$ yönündeki genişlik artmış, $y$ değişkeninin alt sınırı yaklaşık $-0.49$'dan $-0.67$'ye inmiştir. Çekerin iç kısmındaki boşluk ise ortadan kalkmamış, sol alt köşeye doğru kaymıştır. Yazarın çekerinde yörüngeler, çekerin içinde bulunan $E_3$ kararsız odağının etrafında dönmektedir. Yeni noktada ise bu denge noktası yoktur: $E_2$ ve $E_3$ eyer-düğüm çatallanmasıyla yok olmuştur. Bu durumda geriye, iki noktanın çarpıştığı $x_g=-\sqrt{(b+1)/(3a)}\approx-0.387$ civarında vektör alanının çok yavaşladığı bir ``hayalet'' (ghost) bölge kalır \cite{strogatz2015}. Bu bölgenin $(x,y,z)\approx(-0.387,\,-0.632,\,0.244)$ koordinatları, yeni çekerin sol alt kenarına çok yakındır. Yörüngelerin bu bölgeden geçerken yavaşlaması ve ardından tek kalan $E_1$ eyer-odağının etkisiyle dışarı fırlatılması, yazarın noktasında bulunmayan ek bir esneme mekanizması olarak düşünülebilir. $\lambda_1$'deki artışın önemli bir kısmının bu yapısal değişiklikten kaynaklandığı tahmin edilmektedir. Bu yorumun kesinleşmesi için yörüngenin hayalet bölge yakınında geçirdiği sürenin ayrıca incelenmesi gerekir.
+
+Çekerin gizli (hidden) bir çeker olup olmadığı da kontrol edilmiştir. Gizli çekerlerin çekim havzası hiçbir denge noktasının küçük bir komşuluğunu içermez \cite{leonov2013}. $E_1$ noktasının kararsız özvektörü boyunca $10^{-4}$ kadar uzaklaştırılan iki başlangıç koşulundan birinin doğrudan çekere yerleştiği, diğerinin ise sonsuza gittiği görülmüştür. Bu nedenle çeker, tek denge noktası olan $E_1$ tarafından uyarılan, öz-uyarımlı (self-excited) bir çekerdir. Diğer taraftan $(0.5,-0.3,0)$ ve $(-0.1,0.1,0.2)$ gibi bazı başlangıç koşullarından başlayan yörüngelerin sonsuza gittiği gözlenmiştir. Yani çekim havzası sınırlıdır. Bu özellik yazarın noktasında da mevcuttur ve makalenin Şekil~4'ündeki beyaz bölgelerle uyumludur.
+
+Zaman serileri Şekil~\ref{fig:zaman}'de verilmiştir. Yazarın noktasında tepe genlikleri belli bir düzen içinde artıp azalırken, yeni noktada genliklerin daha düzensiz değiştiği ve negatif yöndeki salınımların daha derinleştiği görülmektedir.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=0.92\textwidth]{zaman_yazar.png}
+\caption{$a=2.90$, $b=0.25$ (yazar)}
+\end{subfigure}
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=0.92\textwidth]{zaman_yeni.png}
+\caption{$a=3.00$, $b=0.35$ (yeni)}
+\end{subfigure}
+\caption{İki çalışma noktasında $x(t)$ zaman serileri ($300\le t\le500$).}\label{fig:zaman}
+\end{figure}
+
+\section{Lyapunov spektrumunun karşılaştırılması}
+
+İki çalışma noktası için Lyapunov üstellerinin zamana göre yakınsaması Şekil~\ref{fig:yakinsama}'de, nihai değerler ise Tablo~\ref{tab:lyap}'da verilmiştir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{lyapunov_yakinsama.png}
+\caption{Lyapunov üstellerinin integrasyon süresine göre yakınsaması: (a) yazarın noktası, (b) yeni nokta.}\label{fig:yakinsama}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{İki çalışma noktasındaki Lyapunov spektrumu ve türetilen büyüklükler.}\label{tab:lyap}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Büyüklük & Yazar ($a=2.90$, $b=0.25$) & Yeni ($a=3.00$, $b=0.35$) & Değişim \\
+\midrule
+$\lambda_1$ & $\LyaA$ & $\LyaB$ & $+\ArtisYuzde\,\%$ \\
+$\lambda_2$ & $\LybA$ & $\LybB$ & -- \\
+$\lambda_3$ & $\LycA$ & $\LycB$ & -- \\
+$\sum\lambda_i$ & $\SumA$ & $\SumB$ & -- \\
+$\langle\nabla\cdot\mathbf f\rangle$ & $\DivA$ & $\DivB$ & -- \\
+$T_\lambda=1/\lambda_1$ & $\TlyapA$ & $\TlyapB$ & $-\TlyapAzalma\,\%$ \\
+$\DKY$ & $\DkyA$ & $\DkyB$ & $+\DkyFark$ \\
+$D_2$ & $\DtwoA$ & $\DtwoB$ & $+\DtwoFark$ \\
+Denge noktası sayısı & 3 & 1 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tablodan görüldüğü gibi yeni noktada en büyük Lyapunov üsteli yaklaşık \%\ArtisYuzde{} artmıştır. Bunun pratik anlamı, başlangıçtaki küçük bir belirsizliğin $e$ katına çıkması için geçen sürenin (Lyapunov zamanı) $\TlyapA$'dan $\TlyapB$ zaman birimine inmesidir. Aynı zamanda $\lambda_3$'ün mutlak değeri azalmış, yani faz uzayındaki hacim daralması yavaşlamıştır. Hem genişlemenin hızlanması hem de daralmanın yavaşlaması çekerin boyutunu artırmaktadır. İki noktada da $\lambda_2$ sıfıra çok yakındır ve üstellerin toplamı ortalama diverjansla uyuşmaktadır.
+
+\section{Başlangıç koşullarına hassas bağımlılık}
+
+Yeni noktada kaotik davranışın doğrudan bir gösterimi olarak, aralarında yalnızca $10^{-8}$ fark bulunan iki başlangıç koşulundan elde edilen yörüngeler Şekil~\ref{fig:hassasiyet}'te karşılaştırılmıştır. İki yörünge arasındaki uzaklık $t\approx\AyrismaZamani$ zaman biriminde $0.05$ değerini aşmakta, bu andan sonra zaman serileri gözle de ayırt edilebilecek ölçüde farklılaşmaktadır. Alt grafikte uzaklığın logaritması ile eğimi $\lambda_1$ olan bir referans doğrusu birlikte çizilmiştir. İlk birkaç on zaman biriminde uzaklık hemen büyümemektedir; bu süre, başlangıç pertürbasyonunun en hızlı büyüyen doğrultuya yerleşmesi için gereken süredir. Daha sonra çekerin boyutuna ulaşıp doyuma girene kadar ($t\approx200$) uzaklık yaklaşık $10^{7}$ kat büyümektedir. Bu bölgedeki ortalama eğim hesaplanan $\lambda_1$ ile uyumludur.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{hassasiyet.png}
+\caption{Yeni çalışma noktasında başlangıç koşullarına hassas bağımlılık: (a) $10^{-8}$ farkla başlayan iki yörüngenin $x(t)$ bileşeni, (b) yörüngeler arasındaki uzaklık.}\label{fig:hassasiyet}
+\end{figure}
+
+% ======================== 6. BOYUT ========================
+\chapter{Fraktal Boyut Hesapları}\label{bol:boyut}
+
+Kaotik çekerler tam sayı olmayan boyuta sahip, kendine benzer bir yapı sergiler. Bu çalışmada çekerin boyutu iki farklı yolla hesaplanmıştır. Bunlardan ilki dinamik bilgiye (Lyapunov üstellerine) dayanan Kaplan--Yorke boyutu, ikincisi ise doğrudan çekerin geometrisinden hesaplanan korelasyon boyutudur.
+
+\section{Kaplan--Yorke boyutu}
+
+\eqref{eq:dky} bağıntısı Tablo~\ref{tab:lyap}'teki değerlere uygulandığında
+\begin{align*}
+\text{Yazar:}\quad \DKY &= 2+\frac{\LyaA+(\LybA)}{|\LycA|} = \DkyA,\\
+\text{Yeni:}\quad \DKY &= 2+\frac{\LyaB+(\LybB)}{|\LycB|} = \DkyB
+\end{align*}
+elde edilir. Yeni noktada Kaplan--Yorke boyutu yaklaşık $\DkyFark$ kadar artmıştır. Bu artışın iki kaynağı vardır: Payın ($\lambda_1$) büyümesi ve paydanın ($|\lambda_3|$) küçülmesi.
+
+\section{Korelasyon boyutu}
+
+Korelasyon toplamının $\log C$--$\log r$ grafiği ve yerel eğim ($\dd\log C/\dd\log r$) Şekil~\ref{fig:d2}'de verilmiştir. Yerel eğim grafiğinde, küçük $r$ değerlerinde istatistiksel dalgalanmaların, büyük $r$ değerlerinde ise çekerin sonlu boyutunun etkisi görülmektedir. Aradaki $0.004\le r\le0.05$ aralığı ölçekleme bölgesi olarak seçilmiş ve bu aralıkta en küçük kareler yöntemiyle uydurulan doğrunun eğimi korelasyon boyutu olarak alınmıştır. Yazarın noktasında yerel eğim bu aralıkta $1.8$--$1.9$ arasında oldukça düz bir plato oluşturmaktadır. Yeni noktada ise plato daha az belirgindir ve yerel eğim küçük $r$'den büyük $r$'ye doğru yaklaşık $2.2$'den $1.85$'e inmektedir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{korelasyon_boyutu.png}
+\caption{Grassberger--Procaccia yöntemiyle korelasyon boyutunun hesabı: (a) $\log C(r)$--$\log r$ grafiği ve ölçekleme bölgesine uydurulan doğrular, (b) yerel eğim. Dikey noktalı çizgiler ölçekleme bölgesinin sınırlarıdır.}\label{fig:d2}
+\end{figure}
+
+Elde edilen değerler yazarın noktası için $D_2=\DtwoA$, yeni nokta için $D_2=\DtwoB$ şeklindedir. Teoride $D_2\le D_1\le\DKY$ eşitsizliği beklenir; her iki noktada da hesaplanan $D_2$ değeri $\DKY$'nin altında kalmaktadır. Yazarın noktasında $D_2$'nin 2'nin altında çıkması, bu çekerin büyük ölçüde ince bir yaprak gibi davrandığını ve noktaların bu yaprak üzerinde düzgün dağılmadığını göstermektedir. Yeni noktada ise $D_2$'nin 2'yi geçmesi, çekerin katmanlı yapısının sonlu veri ile de ayırt edilebilecek kadar belirginleştiğini göstermektedir. Korelasyon boyutu kullanılan nokta sayısına, örnekleme aralığına ve ölçekleme bölgesinin seçimine bağlıdır. Yerel eğimdeki değişim göz önüne alındığında yazarın noktası için $\pm0.05$, yeni nokta için ise $\pm0.1$ mertebesinde bir belirsizlik olduğu düşünülmelidir.
+
+% ======================== 7. SONUC ========================
+\chapter{Sonuç ve Değerlendirme}\label{bol:sonuc}
+
+Bu çalışmada, literatürde yalnızca matematiksel analizi yapılmış ve herhangi bir mühendislik uygulamasında kullanılmamış olan Ray--Ghosh kaotik sistemi incelenmiştir. Elde edilen başlıca sonuçlar şöyle özetlenebilir:
+
+\begin{enumerate}[itemsep=2pt,topsep=2pt]
+\item Sistemin denge noktalarının $ax^3-(b+1)x-b=0$ kübik denkleminin kökleriyle belirlendiği, $a<4(b+1)^3/(27b^2)$ bölgesinde üç, bu eğrinin ötesinde ise tek denge noktası bulunduğu gösterilmiştir. Yazarın çalışma noktasındaki üç denge noktasının tamamı eyer-odak tipindedir.
+\item Yazarın kullandığı $a=2.9$, $b=0.25$ noktasındaki çeker, periyot katlanma değerleri ve sınır krizi yeniden üretilmiştir. Bu noktada $\lambda_1=\LyaA$ ve $\DKY=\DkyA$ bulunmuştur.
+\item 4131 noktalık Lyapunov haritası, kaotik bölgenin dar bir hilal biçiminde olduğunu ve en şiddetli kaosun her iki parametrenin de artırıldığı yönde, eyer-düğüm eğrisinin hemen ötesinde bulunduğunu göstermiştir.
+\item Kaotik bölgenin sınırına yakın noktalarda kısa süreli hesapların büyük $\lambda_1$ değerleri verdiği, fakat bu noktalarda kaosun geçici olduğu ve yörüngelerin uzun sürede ıraksadığı tespit edilmiştir. Bu nedenle uzun süreli sınırlılık testi seçim ölçütüne eklenmiştir.
+\item Önerilen $a=3.00$, $b=0.35$ noktasında $\lambda_1=\LyaB$ elde edilmiştir. Bu değer yazarın noktasındakinden yaklaşık \%\ArtisYuzde{} büyüktür. Kaplan--Yorke boyutu $\DkyB$'e, korelasyon boyutu $\DtwoB$'e yükselmiştir.
+\end{enumerate}
+
+Bu sistemde ``daha yüksek parametre'' yönünde ilerlemenin bir sınırı olduğu da belirtilmelidir. Hem $a$ hem de $b$ belli bir değerin ötesine taşındığında çeker bir sınır kriziyle yok olmakta ve sistem ıraksamaktadır. Dolayısıyla daha şiddetli kaos, parametreleri rastgele büyüterek değil, kaotik bandın kriz sınırına yakın ama hâlâ kararlı olan kısmını bularak elde edilebilmektedir. Bulunan nokta tek denge noktalı bir yapıya sahip olduğu için, ileride yapılacak bir devre gerçeklemesi ya da şifreleme uygulamasında başlangıç koşulu seçimine dikkat edilmesi gerekecektir. Bunun nedeni, bazı başlangıç koşullarından başlayan yörüngelerin sınırsız büyümesidir. Ayrıca $D_2$ değerinin daha uzun zaman serileri ile ve gömme (embedding) yöntemiyle tek bir değişkenden de hesaplanarak doğrulanması, bu çalışmanın doğal bir devamı olabilir.
+
+% ======================== KAYNAKLAR ========================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{KAYNAKLAR}
+\setlength{\itemsep}{2pt}
+\small
+
+\bibitem{ray2020} A. Ray and D. Ghosh, ``Another new chaotic system: bifurcation and chaos control,'' \textit{International Journal of Bifurcation and Chaos}, vol. 30, 2050161, 2020. doi: 10.1142/S0218127420501618. (arXiv:1911.11429)
+
+\bibitem{lorenz1963} E. N. Lorenz, ``Deterministic nonperiodic flow,'' \textit{Journal of the Atmospheric Sciences}, vol. 20, pp. 130--141, 1963.
+
+\bibitem{rossler1976} O. E. Rössler, ``An equation for continuous chaos,'' \textit{Physics Letters A}, vol. 57, pp. 397--398, 1976.
+
+\bibitem{chen1999} G. Chen and T. Ueta, ``Yet another chaotic attractor,'' \textit{International Journal of Bifurcation and Chaos}, vol. 9, pp. 1465--1466, 1999.
+
+\bibitem{lu2002} J. Lü and G. Chen, ``A new chaotic attractor coined,'' \textit{International Journal of Bifurcation and Chaos}, vol. 12, pp. 659--661, 2002.
+
+\bibitem{sprott1994} J. C. Sprott, ``Some simple chaotic flows,'' \textit{Physical Review E}, vol. 50, pp. R647--R650, 1994.
+
+\bibitem{grebogi1983} C. Grebogi, E. Ott and J. A. Yorke, ``Crises, sudden changes in chaotic attractors, and transient chaos,'' \textit{Physica D}, vol. 7, pp. 181--200, 1983.
+
+\bibitem{dormand1980} J. R. Dormand and P. J. Prince, ``A family of embedded Runge--Kutta formulae,'' \textit{Journal of Computational and Applied Mathematics}, vol. 6, pp. 19--26, 1980.
+
+\bibitem{shampine1997} L. F. Shampine and M. W. Reichelt, ``The MATLAB ODE suite,'' \textit{SIAM Journal on Scientific Computing}, vol. 18, pp. 1--22, 1997.
+
+\bibitem{benettin1980} G. Benettin, L. Galgani, A. Giorgilli and J.-M. Strelcyn, ``Lyapunov characteristic exponents for smooth dynamical systems and for Hamiltonian systems; a method for computing all of them. Part 1: Theory,'' \textit{Meccanica}, vol. 15, pp. 9--20, 1980.
+
+\bibitem{wolf1985} A. Wolf, J. B. Swift, H. L. Swinney and J. A. Vastano, ``Determining Lyapunov exponents from a time series,'' \textit{Physica D}, vol. 16, pp. 285--317, 1985.
+
+\bibitem{kaplan1979} J. L. Kaplan and J. A. Yorke, ``Chaotic behavior of multidimensional difference equations,'' in \textit{Functional Differential Equations and Approximation of Fixed Points}, Lecture Notes in Mathematics, vol. 730, Springer, pp. 204--227, 1979.
+
+\bibitem{grassberger1983} P. Grassberger and I. Procaccia, ``Measuring the strangeness of strange attractors,'' \textit{Physica D}, vol. 9, pp. 189--208, 1983.
+
+\bibitem{theiler1986} J. Theiler, ``Spurious dimension from correlation algorithms applied to limited time-series data,'' \textit{Physical Review A}, vol. 34, pp. 2427--2432, 1986.
+
+\bibitem{leonov2013} G. A. Leonov and N. V. Kuznetsov, ``Hidden attractors in dynamical systems,'' \textit{International Journal of Bifurcation and Chaos}, vol. 23, 1330002, 2013.
+
+\bibitem{strogatz2015} S. H. Strogatz, \textit{Nonlinear Dynamics and Chaos}, 2nd ed., Westview Press, 2015.
+
+\end{thebibliography}
+
+% ======================== EKLER ========================
+\appendix
+\renewcommand{\thechapter}{\Alph{chapter}}
+\titleformat{\chapter}[hang]{\normalfont\large\bfseries}{EK \thechapter.}{0.6em}{\MakeUppercase}
+
+\chapter{Sistem Özet Formu}\label{ek:a}
+
+\noindent Aşağıdaki form, ders şablonundaki ``Appendix A'' düzenine göre hazırlanmış olup bu çalışmada önerilen çalışma noktasını özetlemektedir.
+
+\begin{center}
+\singlespacing
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|>{\bfseries}p{4.1cm}|p{10cm}|}
+\hline
+Sistem adı & Ray--Ghosh kaotik sistemi \\ \hline
+Kaynak & A. Ray, D. Ghosh, \textit{Int. J. Bifurcation Chaos} 30 (2020) 2050161 \\ \hline
+Diferansiyel denklemler & $\dot x=-x+y+z$ \newline $\dot y=xy-z$ \newline $\dot z=-axz+y+b$ \\ \hline
+Yazarın parametreleri & $a=2.90,\quad b=0.25$ \\ \hline
+\textcolor{red!70!black}{Yeni parametreler} & $a=3.00,\quad b=0.35$ \\ \hline
+Başlangıç koşulları & $(x_0,\,y_0,\,z_0)=(0.3,\ 0.2,\ 0.1)$ \\ \hline
+Denge noktası & $E_1=(0.7749,\ 0.4366,\ 0.3383)$ (tek, eyer-odak) \\ \hline
+Özdeğerler ($E_1$) & $0.9079,\quad -1.7289\pm1.2153i$ \\ \hline
+Lyapunov üstelleri & $\lambda_1=\LyaB,\ \lambda_2=\LybB,\ \lambda_3=\LycB$ \\ \hline
+Kaplan--Yorke boyutu & $\DKY=\DkyB$ \quad (yazarın noktasında $\DkyA$) \\ \hline
+Korelasyon boyutu & $D_2=\DtwoB$ \quad (yazarın noktasında $\DtwoA$) \\ \hline
+Sayısal yöntem & \texttt{ode45} (RelTol $10^{-9}$), RK4 ($h=0.01$), Gram--Schmidt, GP algoritması \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{faz_yeni.png}
+\caption{Ek~A için faz portresi: $a=3.00$, $b=0.35$, $(x_0,y_0,z_0)=(0.3,0.2,0.1)$.}
+\end{figure}
+
+\chapter{MATLAB Kodları}\label{ek:b}
+
+Bu ekte analizlerde kullanılan temel fonksiyonlar verilmiştir. Şekilleri üreten betiklerin tamamı (\texttt{S01}--\texttt{S08} ve \texttt{run\_all.m}) ödevle birlikte teslim edilen \texttt{matlab} klasöründe bulunmaktadır.
+
+\section{Sistem denklemleri}
+\lstinputlisting{../matlab/rg_sistem.m}
+
+\section{Denge noktaları ve özdeğerler}
+\lstinputlisting{../matlab/denge_noktalari.m}
+
+\section{RK4 adımı ve varyasyonel denklemler}
+\lstinputlisting{../matlab/rg_rk4_adim.m}
+
+\section{Lyapunov spektrumu}
+\lstinputlisting{../matlab/lyapunov_spektrumu.m}
+
+\section{Kaplan--Yorke boyutu}
+\lstinputlisting{../matlab/kaplan_yorke.m}
+
+\section{Korelasyon boyutu}
+\lstinputlisting{../matlab/korelasyon_boyutu.m}
+
+\end{document}
