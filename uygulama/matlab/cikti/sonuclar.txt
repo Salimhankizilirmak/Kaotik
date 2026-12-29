@@ -1,0 +1,10 @@
+Goruntu: kameraman.png  boyut [256 256]
+Kayipsiz cozme: 1   sifreleme 8.91 s   cozme 7.58 s
+Entropi: orijinal 7.1507  sifreli 7.9975 (yazar noktasi 7.9974)
+Ki-kare: orijinal 90893.9  sifreli 226.0 (yazar noktasi 235.7)  esik 293.25
+Korelasyon orijinal [Y D K]: [0.9685 0.981 0.9569]
+Korelasyon sifreli  [Y D K]: [0.0007753 -0.001531 -0.0004535]
+Korelasyon yazar    [Y D K]: [0.007349 -0.001237 0.0001435]
+NPCR/UACI (tek piksel): 99.6887 / 33.3202   (yazar noktasi 99.9603 / 33.0833)
+Anahtar hassasiyeti (x0 + 1e-14): sifreli farki NPCR 99.6002 UACI 33.3833; yanlis cozme NPCR 99.6033
+Ayrisma suresi 1e-10 -> 1e-2: yazar 367.9  yeni 227.2

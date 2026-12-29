@@ -1,0 +1,214 @@
+% !TEX program = pdflatex
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[turkish]{babel}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\graphicspath{{sekiller/}}
+\usepackage{float}
+\usepackage{booktabs,array}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\AtBeginDocument{\shorthandoff{=}}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{6pt}
+\input{uyg_makro}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries T.C. HİTİT ÜNİVERSİTESİ\\ LİSANSÜSTÜ EĞİTİM ENSTİTÜSÜ}\\[6pt]
+{\normalsize Mühendislik Sistemlerinde Kaotik Olaylar --- Dönem Ödevi Eki}\\[14pt]
+{\Large\bfseries Ray--Ghosh Kaotik Sistemi ile Görüntü Şifreleme Uygulaması}\\[14pt]
+Salimhan KIZILIRMAK · 260413017\\
+Ders sorumlusu: Dr. Öğr. Üyesi Berkay EMİN
+\end{center}
+
+\vspace{6pt}
+\noindent\textbf{Özet.} Dönem ödevinde, literatürde herhangi bir mühendislik uygulamasında kullanılmamış Ray--Ghosh sistemi incelenmiş ve parametre taramasıyla en büyük Lyapunov üsteli yazarın değerine göre yaklaşık \%70 daha büyük olan $a=3.00$, $b=0.35$ çalışma noktası bulunmuştu. Bu ekte, sunum sonrasında istenen uygulama olarak, bu çalışma noktasını kullanan bir görüntü şifreleme algoritması geliştirilmiştir. Algoritma kaotik karıştırma ve iki turlu yayılma adımlarından oluşmaktadır. $256\times256$ boyutlu gri seviyeli test görüntüsünde şifreli görüntünün entropisi $\UygEntC$ bit/piksel, komşu piksel korelasyonu $0.002$'nin altında, NPCR ve UACI değerleri sırasıyla \%$\UygNPCR$ ve \%$\UygUACI$ olarak bulunmuştur. Anahtardaki $10^{-14}$'lük bir değişiklik bile tamamen farklı bir şifreli görüntü üretmektedir. Ayrıca yeni çalışma noktasında birbirine yakın iki anahtarın yörüngelerinin, yazarın noktasına göre yaklaşık \%38 daha kısa sürede ayrıştığı gösterilmiştir.
+
+% =====================================================================
+\section{Giriş}
+
+Kaotik sistemlerin kriptografide kullanılmasının temel nedeni, kaosun özelliklerinin iyi bir şifreleme algoritmasından beklenen özelliklerle örtüşmesidir. Shannon, güvenli bir şifrede iki işlemin bulunması gerektiğini belirtmiştir: düz metin ile şifreli metin arasındaki ilişkiyi gizleyen \emph{karıştırma} (confusion) ve düz metindeki bir değişikliği şifreli metnin tamamına dağıtan \emph{yayılma} (diffusion) \cite{shannon1949}. Kaotik bir sistemin başlangıç koşuluna hassas bağımlılığı, belirlenimci olmasına rağmen rastgele görünen çıktısı ve parametreye bağlı davranışı bu iki işlemi gerçekleştirmek için doğal bir kaynak oluşturur \cite{fridrich1998,alvarez2006}.
+
+Görüntü şifreleme bu alanın en yaygın uygulamalarından biridir. Görüntülerde komşu pikseller arasında yüksek korelasyon bulunduğu ve veri hacmi büyük olduğu için klasik blok şifrelerin yanında kaos tabanlı yöntemler de sıkça önerilmektedir \cite{fridrich1998}. Bu çalışmada Ray--Ghosh sistemi \cite{ray2020}, dönem ödevinde belirlenen yeni çalışma noktasında ($a=3.00$, $b=0.35$) anahtar dizisi üreteci olarak kullanılmıştır.
+
+% =====================================================================
+\section{Yöntem}
+
+\subsection{Anahtar}
+
+Sistem parametreleri $a=3.00$ ve $b=0.35$ olarak sabit tutulmuş, gizli anahtar olarak başlangıç koşulu $(x_0,y_0,z_0)$ kullanılmıştır. Parametrelerin anahtara dahil edilmemesinin nedeni, ödevde gösterildiği gibi kaotik bölgenin dar bir hilal biçiminde olması ve parametrelerdeki küçük bir değişikliğin sistemi periyodik ya da ıraksayan bir bölgeye taşıyabilmesidir. Başlangıç koşulu için de benzer bir kısıt vardır: çekim havzası sınırlı olduğundan bazı başlangıç koşullarından çıkan yörüngeler sonsuza gitmektedir. Bu nedenle anahtar
+\[
+x_0\in[0.25,\,0.35],\qquad y_0\in[0.15,\,0.25],\qquad z_0\in[0.05,\,0.15]
+\]
+kutusundan seçilmektedir. Bu kutu üzerinde alınan $6\times6\times6=216$ noktalık ızgaranın tamamı 3000 zaman birimi boyunca sınırlı kalmıştır. Program yine de her çalıştırmada yörüngeyi kontrol etmekte, yörünge çekerden kaçarsa anahtarı geçersiz sayıp hata vermektedir.
+
+Anahtardaki her koordinat $10^{-14}$ çözünürlükle değiştirilebildiğine göre (Bölüm~\ref{sec:anahtar}) anahtar uzayının büyüklüğü
+\[
+\left(\frac{0.1}{10^{-14}}\right)^{3}=10^{39}\approx2^{129}
+\]
+olarak bulunur. Bu değer, kaba kuvvet saldırılarına karşı önerilen $2^{100}$ alt sınırının üzerindedir \cite{alvarez2006}.
+
+\subsection{Kaotik anahtar dizisinin üretilmesi}
+
+Sistem, ödevde Lyapunov hesabı için kullanılan sabit adımlı RK4 yöntemiyle ($h=0.01$) integre edilmektedir. Önce $T_g=300$ zaman birimlik bir geçiş süresi atılır. Bu sürenin seçimi Bölüm~\ref{sec:gecis}'te açıklanmıştır. Daha sonra her RK4 adımında elde edilen $x$, $y$ ve $z$ değerleri sırayla bir diziye eklenir. $N$ pikselli bir görüntü için $3N+2$ değer üretilir ve bu değerler üç amaçla kullanılır:
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+\item İlk $N$ değerin $u_i=\{|s_i|\cdot10^{10}\}$ kesirli kısımları küçükten büyüğe sıralanır ve sıralama indisleri karıştırma permütasyonu $\pi$ olarak alınır.
+\item Sonraki $2N$ değerden $k_i=\lfloor|s_i|\cdot10^{14}\rfloor \bmod 256$ bağıntısıyla iki anahtar bayt dizisi $k^{(1)}$ ve $k^{(2)}$ elde edilir.
+\item Son iki değer, yayılma turlarının başlangıç baytları $c_0$ ve $d_{N+1}$ olarak kullanılır.
+\end{itemize}
+
+\subsection{Şifreleme ve çözme}
+
+Algoritmanın akışı Şekil~\ref{fig:akis}'te verilmiştir. Görüntünün pikselleri önce $p_i=P_{\pi(i)}$ şeklinde karıştırılır. Ardından ileri ve geri olmak üzere iki yayılma turu uygulanır:
+\begin{align}
+c_i &= \big((p_i + c_{i-1}) \bmod 256\big)\oplus k^{(1)}_i, && i=1,\dots,N,\\
+d_i &= \big((c_i + d_{i+1}) \bmod 256\big)\oplus k^{(2)}_i, && i=N,\dots,1.
+\end{align}
+Burada $\oplus$ bit düzeyinde XOR işlemidir. Mod 256 toplama ile XOR'un birlikte kullanılması zincire doğrusal olmayan bir yapı kazandırır. İleri tur bir pikseldeki değişikliği kendisinden sonraki bütün piksellere, geri tur ise öncekilere taşır. Böylece tek bir pikseldeki değişiklik şifreli görüntünün tamamını etkiler. Şifreli görüntü $d_i$ değerlerinden oluşur.
+
+Çözme işleminde aynı anahtardan aynı diziler üretilir ve adımlar ters sırada uygulanır:
+\[
+c_i=\big((d_i\oplus k^{(2)}_i)-d_{i+1}\big)\bmod256,\qquad p_i=\big((c_i\oplus k^{(1)}_i)-c_{i-1}\big)\bmod256,\qquad P_{\pi(i)}=p_i .
+\]
+Şifreli baytların tamamı bilindiği için çözme işlemi döngü gerektirmez ve vektör işlemleriyle yapılabilir.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  kutu/.style={draw, rounded corners=2pt, align=center, minimum height=1.0cm, inner sep=4pt, font=\small},
+  ok/.style={-{Stealth[length=2.5mm]}, thick}]
+\node[kutu, fill=gray!10] (anh) {Anahtar\\$(x_0,y_0,z_0)$};
+\node[kutu, fill=blue!8, right=0.7cm of anh] (rk) {Ray--Ghosh\\$a=3.00,\ b=0.35$\\RK4, $T_g=300$};
+\node[kutu, fill=gray!10, right=0.7cm of rk] (dizi) {$\pi$,\ $k^{(1)}$,\ $k^{(2)}$};
+\node[kutu, fill=gray!10, below=1.1cm of anh] (P) {Orijinal\\görüntü $P$};
+\node[kutu, fill=orange!12, right=0.7cm of P] (kar) {Karıştırma\\$p_i=P_{\pi(i)}$};
+\node[kutu, fill=orange!12, right=0.7cm of kar] (ileri) {İleri\\yayılma};
+\node[kutu, fill=orange!12, right=0.7cm of ileri] (geri) {Geri\\yayılma};
+\node[kutu, fill=red!10, below=0.8cm of geri] (C) {Şifreli\\görüntü $C$};
+\draw[ok] (anh) -- (rk); \draw[ok] (rk) -- (dizi);
+\draw[ok] (P) -- (kar); \draw[ok] (kar) -- (ileri); \draw[ok] (ileri) -- (geri); \draw[ok] (geri) -- (C);
+\draw[ok, dashed] (dizi.south) |- ([yshift=0.45cm]kar.north) -- (kar.north);
+\draw[ok, dashed] (dizi.south) -- ++(0,-0.55) -| (ileri.north);
+\draw[ok, dashed] (dizi.south) -- ++(0,-0.55) -| (geri.north);
+\end{tikzpicture}
+\caption{Şifreleme algoritmasının akış şeması. Kesikli oklar kaotik sistemden üretilen dizilerin kullanıldığı yerleri gösterir.}\label{fig:akis}
+\end{figure}
+
+% =====================================================================
+\section{Yeni çalışma noktasının kullanılma nedeni}\label{sec:gecis}
+
+Kaos tabanlı bir şifrede iki yakın anahtarın tamamen farklı diziler üretmesi gerekir. Kaotik sistemde iki yakın yörünge arasındaki uzaklık ortalama olarak $e^{\lambda_1t}$ hızıyla büyüdüğünden, bu ayrışmanın ne kadar sürede gerçekleştiği doğrudan en büyük Lyapunov üsteline bağlıdır. Bu ilişkiyi ölçmek için anahtar kutusundan alınan 10 başlangıç koşulu ve her birinin $x_0$ bileşeni $10^{-10}$ kadar kaydırılmış ikizi için yörüngeler arasındaki uzaklık hesaplanmıştır (Şekil~\ref{fig:ayrisma}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{uyg_ayrisma.png}
+\caption{$10^{-10}$ farklı iki anahtarın yörüngeleri arasındaki uzaklık (10 anahtar çiftinin ortalaması). Noktalı dikey çizgiler uzaklığın $10^{-2}$'yi geçtiği ortalama süreyi, siyah dikey çizgi algoritmada kullanılan geçiş süresini göstermektedir.}\label{fig:ayrisma}
+\end{figure}
+
+Uzaklığın $10^{-2}$ düzeyine, yani çekerin boyutuyla karşılaştırılabilir bir değere ulaşması yazarın noktasında ortalama $\UygAyrYazar$, yeni noktada ise $\UygAyrYeni$ zaman birimi sürmektedir. Yeni noktada bu süre yaklaşık \%38 kısadır. Bu oran, ödevde Lyapunov zamanı için bulunan \%41'lik azalmayla uyumludur. Algoritmada kullanılan $T_g=300$ değeri yeni noktadaki ayrışma süresinin üzerinde, yazarın noktasındakinin altında kalmaktadır. Başka bir deyişle, yeni çalışma noktasında yakın iki anahtarın yörüngeleri anahtar dizisi üretilmeye başlanmadan önce makroskobik olarak birbirinden ayrılmış olur. Yazarın noktasında aynı güvenceyi sağlamak için geçiş süresinin yeni noktadakine göre yaklaşık 1.6 kat uzun tutulması gerekir.
+
+Burada bir noktanın altını çizmek gerekir. Anahtar baytları değerlerin alt basamaklarından ($10^{-14}$ ölçeğinden) üretildiği için, iki anahtar arasındaki fark henüz küçükken bile baytlar farklı çıkmaktadır. Bu nedenle Bölüm~\ref{sec:guvenlik}'teki istatistiksel ölçütler iki çalışma noktasında da benzer sonuç vermektedir. Yeni noktanın katkısı, anahtar farkının yalnızca alt basamaklarda kalmayıp yörüngenin tamamına daha kısa sürede yayılmasıdır.
+
+% =====================================================================
+\section{Güvenlik analizi}\label{sec:guvenlik}
+
+Analizlerde $256\times256$ boyutlu, 8 bitlik gri seviyeli ``kameraman'' test görüntüsü kullanılmıştır. Görüntü scikit-image kütüphanesinin örnek verilerinden alınmış olup CC0 lisanslıdır. Sonuçlar Şekil~\ref{fig:goruntuler}--\ref{fig:korelasyon} ve Tablo~\ref{tab:sonuclar}'da verilmiştir. Şifrelenip çözülen görüntü orijinal görüntüyle bit düzeyinde aynıdır, yani şifreleme kayıpsızdır.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{uyg_goruntuler.png}
+\caption{(a) Orijinal görüntü, (b) şifreli görüntü, (c) doğru anahtarla çözülen görüntü, (d) $x_0$ bileşeni yalnızca $10^{-14}$ farklı olan yanlış anahtarla çözülen görüntü.}\label{fig:goruntuler}
+\end{figure}
+
+\paragraph{Histogram.} Orijinal görüntünün histogramı belirgin tepeler içerirken şifreli görüntünün histogramı düzgündür (Şekil~\ref{fig:histogram}). Histogramın düzgünlüğü ki-kare testiyle sınanmıştır: şifreli görüntü için $\chi^2=\UygChiC$ bulunmuştur. Bu değer 255 serbestlik derecesi ve \%5 anlamlılık düzeyi için kritik değer olan $293.25$'in altındadır. Yani şifreli görüntünün piksel değerlerinin düzgün dağıldığı hipotezi reddedilemez. Orijinal görüntü için bu değer $\UygChiP$'tür.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{uyg_histogram.png}
+\caption{Orijinal ve şifreli görüntünün histogramları.}\label{fig:histogram}
+\end{figure}
+
+\paragraph{Entropi.} 256 gri seviyeli bir görüntü için en yüksek Shannon entropisi 8 bit/pikseldir. Şifreli görüntünün entropisi $\UygEntC$ olup bu değere çok yakındır. Orijinal görüntünün entropisi $\UygEntP$'dir.
+
+\paragraph{Komşu piksel korelasyonu.} Doğal görüntülerde komşu pikseller birbirine çok benzer. Orijinal görüntüde yatay, dikey ve köşegen komşu piksel korelasyonları sırasıyla $\UygKorPy$, $\UygKorPd$ ve $\UygKorPk$ iken şifreli görüntüde $\UygKorCy$, $\UygKorCd$ ve $\UygKorCk$ değerlerine düşmüştür (Şekil~\ref{fig:korelasyon}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{uyg_korelasyon.png}
+\caption{Yatay komşu piksel çiftlerinin dağılımı: (a) orijinal görüntü, (b) şifreli görüntü. Grafiklerde her 16 çiftten biri gösterilmiştir.}\label{fig:korelasyon}
+\end{figure}
+
+\paragraph{Düz metin hassasiyeti (NPCR ve UACI).} Görüntünün ortasındaki tek bir pikselin değeri 1 artırılarak aynı anahtarla yeniden şifrelenmiş ve iki şifreli görüntü karşılaştırılmıştır. Farklı piksellerin oranı (NPCR) \%$\UygNPCR$, ortalama yoğunluk farkı (UACI) \%$\UygUACI$ bulunmuştur. Rastgele iki görüntü için beklenen değerler yaklaşık \%99.61 ve \%33.46'dır \cite{wu2011}.
+
+\paragraph{Anahtar hassasiyeti.}\label{sec:anahtar} Anahtarın $x_0$ bileşeni $10^{-14}$ kadar değiştirildiğinde aynı görüntüden elde edilen şifreli görüntüler arasında NPCR \%$\UygAnhNPCR$, UACI \%$\UygAnhUACI$ bulunmuştur. Doğru anahtarla şifrelenmiş görüntü bu yanlış anahtarla çözüldüğünde ortaya çıkan görüntü (Şekil~\ref{fig:goruntuler}d) orijinal görüntüyle hiçbir benzerlik taşımamaktadır; piksellerin \%$\UygYanlisNPCR$'ı farklıdır.
+
+\begin{table}[!htbp]
+\centering
+\caption{Güvenlik ölçütlerinin özeti. Son sütunda aynı algoritma yazarın çalışma noktasıyla ($a=2.90$, $b=0.25$) çalıştırıldığında elde edilen değerler verilmiştir.}\label{tab:sonuclar}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Ölçüt & İdeal & Yeni nokta & Yazarın noktası \\
+\midrule
+Entropi (bit/piksel) & 8 & $\UygEntC$ & $\UygYzEnt$ \\
+Ki-kare & $<293.25$ & $\UygChiC$ & $\UygYzChi$ \\
+Korelasyon (yatay) & 0 & $\UygKorCy$ & $\UygYzKory$ \\
+Korelasyon (dikey) & 0 & $\UygKorCd$ & $\UygYzKord$ \\
+Korelasyon (köşegen) & 0 & $\UygKorCk$ & $\UygYzKork$ \\
+NPCR (\%) & 99.61 & $\UygNPCR$ & $\UygYzNPCR$ \\
+UACI (\%) & 33.46 & $\UygUACI$ & $\UygYzUACI$ \\
+Anahtar ayrışma süresi & -- & $\UygAyrYeni$ & $\UygAyrYazar$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tablodan görüldüğü gibi istatistiksel ölçütler iki çalışma noktasında da ideal değerlere yakındır. İki nokta arasındaki asıl fark anahtar ayrışma süresindedir. Bu sonuç Bölüm~\ref{sec:gecis}'teki değerlendirmeyle uyumludur.
+
+\paragraph{Hız.} GNU Octave 8.4 üzerinde $256\times256$ boyutlu bir görüntünün şifrelenmesi yaklaşık $\UygSureSif$~s, çözülmesi yaklaşık $\UygSureCoz$~s sürmektedir. Sürenin büyük kısmı kaotik dizinin RK4 ile üretilmesine harcanmaktadır. Octave döngüleri yorumlanarak çalıştırdığı için aynı kodun MATLAB'da daha hızlı çalışması beklenir.
+
+% =====================================================================
+\section{Uygulamanın kullanımı}
+
+Uygulamanın kodları \texttt{uygulama/matlab} klasöründedir ve başka bir dosyaya ihtiyaç duymadan MATLAB ya da GNU Octave ile çalışır:
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+\item \texttt{uygulama\_calistir.m}: Ana betik. Görüntüyü şifreler, çözer, bütün ölçütleri hesaplar, şekilleri ve sonuçları kaydeder.
+\item \texttt{rg\_goruntu\_sifrele.m}, \texttt{rg\_goruntu\_coz.m}: Şifreleme ve çözme fonksiyonları.
+\item \texttt{kaotik\_anahtar\_dizisi.m}: Ray--Ghosh sisteminden permütasyon ve anahtar baytlarını üretir.
+\item \texttt{varsayilan\_anahtar.m}: Parametreler ve örnek anahtar.
+\item \texttt{guvenlik\_olcutleri.m}, \texttt{npcr\_uaci.m}: Entropi, ki-kare, korelasyon, NPCR ve UACI hesapları.
+\item \texttt{rg\_rk4\_adim.m}, \texttt{sekil\_kaydet.m}: Ödevdeki RK4 adımı ve şekil kaydetme yardımcısı.
+\end{itemize}
+Çalıştırmak için MATLAB'da bu klasöre geçilip \texttt{uygulama\_calistir} yazılması yeterlidir. Başka bir görüntü kullanmak için önce \texttt{goruntuDosyasi = 'resim.png';} komutu verilebilir. Fonksiyonlar renkli görüntülerle de çalışır.
+
+% =====================================================================
+\section{Sınırlamalar}
+
+Bu uygulama, ödevde bulunan çalışma noktasının bir mühendislik probleminde nasıl kullanılabileceğini gösteren akademik bir örnektir ve kriptografik olarak denetlenmiş bir şifre değildir. Kaos tabanlı şifrelerin çoğunda olduğu gibi bu algoritmada da aynı anahtar her görüntü için aynı anahtar dizisini üretmektedir. Bu durum seçilmiş düz metin saldırılarına karşı bir zayıflık oluşturabilir \cite{alvarez2006}. Anahtar dizisini görüntünün içeriğine de bağlı kılmak (örneğin görüntünün özet değerini başlangıç koşuluna eklemek) bu zayıflığı azaltmanın bilinen bir yoludur. Ayrıca kayan nokta hesabının farklı donanım ya da yazılımlarda birebir aynı sonucu vermemesi ihtimali, şifreleyen ve çözen tarafın aynı ortamı kullanmasını gerektirir. Son olarak, çekim havzası sınırlı olduğu için anahtarın belirlenen kutu içinden seçilmesi gerekmektedir.
+
+% =====================================================================
+\section{Sonuç}
+
+Dönem ödevinde bulunan $a=3.00$, $b=0.35$ çalışma noktası, Ray--Ghosh sistemi için bir görüntü şifreleme uygulamasında kullanılmıştır. Algoritma kayıpsızdır. Şifreli görüntü düzgün bir histograma, 8'e çok yakın bir entropiye ve sıfıra yakın komşu piksel korelasyonuna sahiptir. Tek piksellik bir değişiklik ve $10^{-14}$'lük bir anahtar farkı şifreli görüntünün tamamını değiştirmektedir. Yeni çalışma noktasının daha büyük Lyapunov üsteli, yakın anahtarların yörüngelerinin yazarın noktasına göre yaklaşık \%38 daha kısa sürede ayrışmasını sağlamıştır. Bu sonuç, ödevde elde edilen ``daha güçlü kaos'' bulgusunun uygulamadaki somut karşılığıdır.
+
+\begin{thebibliography}{9}
+\bibitem{shannon1949} C. E. Shannon, ``Communication theory of secrecy systems,'' \textit{Bell System Technical Journal}, vol.~28, no.~4, pp.~656--715, 1949.
+\bibitem{fridrich1998} J. Fridrich, ``Symmetric ciphers based on two-dimensional chaotic maps,'' \textit{International Journal of Bifurcation and Chaos}, vol.~8, no.~6, pp.~1259--1284, 1998.
+\bibitem{alvarez2006} G. Alvarez and S. Li, ``Some basic cryptographic requirements for chaos-based cryptosystems,'' \textit{International Journal of Bifurcation and Chaos}, vol.~16, no.~8, pp.~2129--2151, 2006.
+\bibitem{wu2011} Y. Wu, J. P. Noonan and S. Agaian, ``NPCR and UACI randomness tests for image encryption,'' \textit{Cyber Journals: Journal of Selected Areas in Telecommunications}, pp.~31--38, 2011.
+\bibitem{ray2020} A. Ray and D. Ghosh, ``Another new chaotic system: bifurcation and chaos control,'' \textit{International Journal of Bifurcation and Chaos}, vol.~30, 2050161, 2020. doi: 10.1142/S0218127420501618.
+\end{thebibliography}
+
+\end{document}

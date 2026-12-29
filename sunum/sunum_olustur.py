@@ -15,6 +15,10 @@ from PIL import Image
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 SEKIL = os.path.join(BURASI, '..', 'rapor', 'sekiller')
+UYG_SEKIL = os.path.join(BURASI, '..', 'uygulama', 'rapor', 'sekiller')
+UYG_MAKRO = os.path.join(BURASI, '..', 'uygulama', 'rapor', 'uyg_makro.tex')
+# Hocaya gonderilecek surumde konusmaci notu bulunmaz
+NOTLAR = False
 CIKTI = os.path.join(BURASI, 'Salimhan_Kizilirmak_Kaotik_Sunum.pptx')
 
 LACIVERT = RGBColor(0x14, 0x2B, 0x4C)
@@ -125,8 +129,8 @@ def dikdortgen(slide, x, y, w, h, dolgu, cizgi=None, sekil=MSO_SHAPE.RECTANGLE):
     return s
 
 
-def resim(slide, ad, x, y, max_w, max_h, ortala=True):
-    yol = os.path.join(SEKIL, ad)
+def resim(slide, ad, x, y, max_w, max_h, ortala=True, klasor=None):
+    yol = os.path.join(klasor or SEKIL, ad)
     gw, gh = Image.open(yol).size
     oran = min(max_w / gw, max_h / gh)
     w, h = int(gw * oran), int(gh * oran)
@@ -137,7 +141,8 @@ def resim(slide, ad, x, y, max_w, max_h, ortala=True):
 
 
 def notlar(slide, metin):
-    slide.notes_slide.notes_text_frame.text = metin
+    if NOTLAR:
+        slide.notes_slide.notes_text_frame.text = metin
 
 
 def yeni_slayt(baslik, ust=None):
@@ -240,10 +245,11 @@ s = yeni_slayt('Sunum Akışı')
 adimlar = [('1', 'Sistem seçimi ve amaç'), ('2', 'Matematiksel model, denge noktaları, Jacobian'),
            ('3', 'Sayısal yöntemler'), ('4', 'Yazarın çalışma noktası'),
            ('5', 'Parametre taraması ve geçici kaos'), ('6', 'Yeni çalışma noktası'),
-           ('7', 'Lyapunov spektrumu ve fraktal boyutlar'), ('8', 'Sonuçlar')]
+           ('7', 'Lyapunov spektrumu ve fraktal boyutlar'), ('8', 'Uygulama: kaotik görüntü şifreleme'),
+           ('9', 'Sonuçlar')]
 for k, (no, ad) in enumerate(adimlar):
-    sut, sat = k // 4, k % 4
-    x, y = I(0.9 + sut * 6.1), I(1.65 + sat * 1.28)
+    sut, sat = k // 5, k % 5
+    x, y = I(0.9 + sut * 6.1), I(1.45 + sat * 1.08)
     d = dikdortgen(s, x, y, I(0.75), I(0.75), MAVI if k < 5 else KIRMIZI, sekil=MSO_SHAPE.OVAL)
     metin_kutusu(s, x, y, I(0.75), I(0.75), no, boyut=24, renk=BEYAZ, kalin=True,
                  hiza=PP_ALIGN.CENTER, dikey=MSO_ANCHOR.MIDDLE)
@@ -654,6 +660,162 @@ notlar(s, 'Kaplan–Yorke boyutu için formül bu. Üç boyutlu dağıtıcı kao
           'korelasyonunu önlemek için Theiler penceresi kullandım. Yazarda 1.855, yenide 2.064. İkisi de D_KY\'nin '
           'altında, teoriyle uyumlu. Yeni noktada plato daha az düz olduğu için belirsizlik ±0.1 civarı.')
 
+
+# ================================================================ UYGULAMA
+# Sayisal degerler uygulama/matlab/uygulama_calistir.m ciktisindan okunur
+import re as _re
+U = dict(_re.findall(r'\\newcommand\{\\(\w+)\}\{([^}]*)\}', open(UYG_MAKRO, encoding='utf-8').read()))
+YESIL = RGBColor(0x1E, 0x9E, 0x3A)
+
+
+def ara_bolum(baslik, alt):
+    sayac[0] += 1
+    s = prs.slides.add_slide(BOS)
+    dikdortgen(s, 0, 0, SW, SH, LACIVERT)
+    dikdortgen(s, 0, I(4.15), SW, I(0.07), KIRMIZI)
+    metin_kutusu(s, I(0.8), I(2.3), I(11.7), I(1.4), baslik, boyut=40, renk=BEYAZ, kalin=True,
+                 hiza=PP_ALIGN.CENTER, dikey=MSO_ANCHOR.MIDDLE)
+    metin_kutusu(s, I(1.2), I(4.5), I(10.9), I(1.4), alt, boyut=20,
+                 renk=RGBColor(0xDD, 0xE5, 0xF0), hiza=PP_ALIGN.CENTER, aralik=1.25)
+    return s
+
+
+def akis_kutusu(slide, x, y, w, h, metin, dolgu, boyut=14):
+    dikdortgen(slide, x, y, w, h, dolgu, cizgi=LACIVERT, sekil=MSO_SHAPE.ROUNDED_RECTANGLE)
+    metin_kutusu(slide, x, y, w, h, metin, boyut=boyut, hiza=PP_ALIGN.CENTER, dikey=MSO_ANCHOR.MIDDLE,
+                 aralik=1.0)
+
+
+def ok(slide, x1, y1, x2, y2, kesikli=False):
+    from pptx.enum.dml import MSO_LINE_DASH_STYLE
+    c = slide.shapes.add_connector(1, x1, y1, x2, y2)
+    c.line.color.rgb = LACIVERT
+    c.line.width = Pt(1.75)
+    if kesikli:
+        c.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+    from lxml import etree
+    etree.SubElement(c.line._get_or_add_ln(), '{http://schemas.openxmlformats.org/drawingml/2006/main}tailEnd',
+                     {'type': 'triangle', 'w': 'med', 'len': 'med'})
+    return c
+
+
+# ---------------------------------------------------------------- U0 ara bolum
+ara_bolum('Uygulama: Kaotik Görüntü Şifreleme',
+          ['Yeni çalışma noktası (a = 3.00, b = 0.35) ile',
+           'Ray–Ghosh sistemi tabanlı görüntü şifreleme'])
+
+# ---------------------------------------------------------------- U1 fikir + akis
+s = yeni_slayt('Uygulama: Neden Kaos ile Şifreleme?')
+maddeler(s, I(0.6), I(1.4), I(6.0), I(3.3), [
+    [('Shannon (1949): ', {'kalin': True}), ('iyi bir şifrede ', {}), ('karıştırma', {'kalin': True}),
+     (' ve ', {}), ('yayılma', {'kalin': True}), (' olmalı', {})],
+    [('Kaosun özellikleri bunlarla örtüşüyor: ', {}), ('belirlenimci ama rastgele görünür, başlangıç koşuluna hassas', {'kalin': True})],
+    [('Parametreler sabit: ', {'kalin': True}), ('a = 3.00, b = 0.35', {})],
+    [('Gizli anahtar: ', {'kalin': True}), ('başlangıç koşulu (x₀, y₀, z₀)', {})],
+], boyut=17, aralik_pt=7)
+dikdortgen(s, I(6.9), I(1.45), I(5.95), I(3.0), ACIK)
+metin_kutusu(s, I(7.1), I(1.55), I(5.6), I(2.9), [
+    [('Anahtar kutusu (çekim havzası sınırlı!)', {'kalin': True, 'renk': LACIVERT})],
+    [('x₀ ∈ [0.25, 0.35],  y₀ ∈ [0.15, 0.25],  z₀ ∈ [0.05, 0.15]', {'font': MATH, 'boyut': 15})],
+    [('216 noktalık ızgaranın tamamı 3000 birim sınırlı kaldı', {'boyut': 14, 'renk': GRI})],
+    [('Anahtar uzayı: (0.1 / 10⁻¹⁴)³ = 10³⁹ ≈ 2¹²⁹', {'kalin': True, 'renk': KIRMIZI})],
+    [('önerilen alt sınır 2¹⁰⁰ (Alvarez & Li, 2006)', {'boyut': 14, 'renk': GRI})]],
+    boyut=16, aralik=1.3)
+# akis semasi
+yA = I(4.95); hK = I(0.95)
+akis_kutusu(s, I(0.5), yA, I(1.75), hK, ['Anahtar', '(x₀, y₀, z₀)'], ACIK)
+akis_kutusu(s, I(2.65), yA, I(2.3), hK, ['Ray–Ghosh', 'RK4, Tg = 300'], RGBColor(0xDD, 0xEA, 0xF7))
+akis_kutusu(s, I(5.35), yA, I(1.7), hK, ['π, k⁽¹⁾, k⁽²⁾'], ACIK, boyut=15)
+akis_kutusu(s, I(7.45), yA, I(1.6), hK, ['Karıştırma', '(permütasyon)'], RGBColor(0xFD, 0xEB, 0xD9), boyut=13)
+akis_kutusu(s, I(9.35), yA, I(1.5), hK, ['İleri', 'yayılma'], RGBColor(0xFD, 0xEB, 0xD9), boyut=13)
+akis_kutusu(s, I(11.15), yA, I(1.65), hK, ['Geri yayılma', '→ şifreli'], RGBColor(0xFB, 0xE4, 0xDF), boyut=13)
+orta = yA + hK // 2
+for x1, x2 in [(2.25, 2.65), (4.95, 5.35), (7.05, 7.45), (9.05, 9.35), (10.85, 11.15)]:
+    ok(s, I(x1), orta, I(x2), orta)
+metin_kutusu(s, I(0.5), I(6.1), I(12.3), I(0.5),
+             'Görüntü pikselleri önce kaotik permütasyonla yer değiştirir, sonra iki yayılma turuyla anahtar baytlarına bağlanır.',
+             boyut=14, renk=GRI, hiza=PP_ALIGN.CENTER)
+
+# ---------------------------------------------------------------- U2 algoritma
+s = yeni_slayt('Uygulama: Algoritma')
+dikdortgen(s, I(0.6), I(1.4), I(6.0), I(5.4), ACIK)
+metin_kutusu(s, I(0.8), I(1.5), I(5.6), I(0.5), '1) Kaotik dizinin üretilmesi', boyut=19, kalin=True, renk=LACIVERT)
+maddeler(s, I(0.8), I(2.05), I(5.7), I(4.7), [
+    'RK4, h = 0.01; ilk Tg = 300 zaman birimi atılır',
+    'Her adımda x, y, z → 3 değer; N piksel için 3N + 2 değer',
+    [('Permütasyon: ', {'kalin': True}), ('uᵢ = kesir(|sᵢ|·10¹⁰) sıralanır → π', {})],
+    [('Anahtar baytı: ', {'kalin': True}), ('kᵢ = ⌊|sᵢ|·10¹⁴⌋ mod 256', {})],
+    'Yörünge çekerden kaçarsa anahtar geçersiz sayılır',
+], boyut=16, aralik_pt=8)
+metin_kutusu(s, I(7.0), I(1.4), I(5.9), I(0.5), '2) Şifreleme', boyut=19, kalin=True, renk=LACIVERT)
+metin_kutusu(s, I(7.0), I(1.95), I(5.9), I(2.4), [
+    [('Karıştırma:  ', {'kalin': True}), ('pᵢ = P_{π(i)}', {'font': MATH})],
+    [('İleri:  ', {'kalin': True}), ('cᵢ = ((pᵢ + cᵢ₋₁) mod 256) ⊕ k⁽¹⁾ᵢ', {'font': MATH})],
+    [('Geri:  ', {'kalin': True}), ('dᵢ = ((cᵢ + dᵢ₊₁) mod 256) ⊕ k⁽²⁾ᵢ', {'font': MATH})]],
+    boyut=17, aralik=1.45)
+metin_kutusu(s, I(7.0), I(4.25), I(5.9), I(0.5), '3) Çözme (ters sırada)', boyut=19, kalin=True, renk=LACIVERT)
+metin_kutusu(s, I(7.0), I(4.8), I(5.9), I(1.2), [
+    [('cᵢ = ((dᵢ ⊕ k⁽²⁾ᵢ) − dᵢ₊₁) mod 256', {'font': MATH})],
+    [('pᵢ = ((cᵢ ⊕ k⁽¹⁾ᵢ) − cᵢ₋₁) mod 256,   P_{π(i)} = pᵢ', {'font': MATH})]],
+    boyut=16, aralik=1.35)
+metin_kutusu(s, I(7.0), I(6.05), I(5.9), I(0.8),
+             'Toplama + XOR doğrusal olmayan bir zincir oluşturur: tek pikseldeki değişiklik bütün görüntüye yayılır.',
+             boyut=14, renk=GRI)
+
+# ---------------------------------------------------------------- U3 goruntuler
+s = yeni_slayt('Uygulama: Şifreleme Sonuçları', 'kameraman, 256 × 256, 8 bit gri')
+resim(s, 'uyg_goruntuler.png', I(0.4), I(1.35), I(12.5), I(3.75), klasor=UYG_SEKIL)
+kart(s, I(0.6), I(5.25), I(3.9), I(1.55), 'Çözme', 'Kayıpsız', 'bit düzeyinde orijinalle aynı', YESIL)
+kart(s, I(4.7), I(5.25), I(3.9), I(1.55), 'Yanlış anahtar: x₀ + 10⁻¹⁴', '%' + U['UygYanlisNPCR'], 'piksel farklı → görüntü tamamen bozuk', KIRMIZI)
+kart(s, I(8.8), I(5.25), I(3.9), I(1.55), 'Süre (Octave)', U['UygSureSif'] + ' s / ' + U['UygSureCoz'] + ' s',
+     'şifreleme / çözme', MAVI)
+
+# ---------------------------------------------------------------- U4 istatistik
+s = yeni_slayt('Uygulama: İstatistiksel Analiz')
+resim(s, 'uyg_histogram.png', I(0.3), I(1.25), I(6.5), I(2.6), klasor=UYG_SEKIL)
+resim(s, 'uyg_korelasyon.png', I(0.3), I(3.95), I(6.5), I(3.05), klasor=UYG_SEKIL)
+maddeler(s, I(7.1), I(1.45), I(5.9), I(5.4), [
+    [('Histogram: ', {'kalin': True}), ('şifreli görüntüde düzgün', {})],
+    ('alt', 'ki-kare = ' + U['UygChiC'] + ' < 293.25 (%5 eşik) ✓   [orijinal: ' + U['UygChiP'] + ']'),
+    [('Entropi: ', {'kalin': True}), (U['UygEntC'] + ' bit/piksel', {'kalin': True, 'renk': KIRMIZI}), ('  (ideal 8, orijinal ' + U['UygEntP'] + ')', {})],
+    [('Komşu piksel korelasyonu:', {'kalin': True})],
+    ('alt', 'orijinal: ' + U['UygKorPy'] + ' / ' + U['UygKorPd'] + ' / ' + U['UygKorPk'] + '  (yatay / dikey / köşegen)'),
+    ('alt', 'şifreli: ' + U['UygKorCy'] + ' / ' + U['UygKorCd'] + ' / ' + U['UygKorCk'] + '  → ≈ 0'),
+    'Şifreli görüntüden orijinalin istatistiği okunamıyor',
+], boyut=17, aralik_pt=8)
+
+# ---------------------------------------------------------------- U5 tablo
+s = yeni_slayt('Uygulama: Güvenlik Ölçütleri')
+tablo(s, I(0.6), I(1.4), I(7.4), I(4.4), [
+    ['Ölçüt', 'İdeal', 'Yeni nokta', 'Yazarın noktası'],
+    ['Entropi (bit/piksel)', '8', U['UygEntC'], U['UygYzEnt']],
+    ['Ki-kare', '< 293.25', U['UygChiC'], U['UygYzChi']],
+    ['Korelasyon (yatay)', '0', U['UygKorCy'], U['UygYzKory']],
+    ['Korelasyon (dikey)', '0', U['UygKorCd'], U['UygYzKord']],
+    ['NPCR (%)', '99.61', U['UygNPCR'], U['UygYzNPCR']],
+    ['UACI (%)', '33.46', U['UygUACI'], U['UygYzUACI']],
+    ['Anahtar ayrışma süresi', '–', U['UygAyrYeni'], U['UygAyrYazar']],
+], sutun_gen=[2.6, 1.3, 1.7, 1.8], boyut=15, vurgu_satir=[7])
+maddeler(s, I(8.3), I(1.45), I(4.7), I(5.5), [
+    [('NPCR / UACI: ', {'kalin': True}), ('tek pikseli 1 artırınca şifreli görüntünün ≈ %99.7’si değişiyor', {})],
+    [('Anahtar hassasiyeti: ', {'kalin': True}), ('x₀ + 10⁻¹⁴ → NPCR %' + U['UygAnhNPCR'], {})],
+    [('İstatistikler iki noktada da ideale yakın; ', {}), ('asıl fark anahtar ayrışma süresinde', {'kalin': True, 'renk': KIRMIZI})],
+    [('Sınırlama: ', {'kalin': True}), ('akademik örnek; aynı anahtar aynı diziyi üretir → seçilmiş düz metin saldırısına açık olabilir', {'renk': GRI})],
+], boyut=16, aralik_pt=9)
+
+# ---------------------------------------------------------------- U6 ayrisma
+s = yeni_slayt('Yeni Çalışma Noktasının Uygulamadaki Katkısı')
+resim(s, 'uyg_ayrisma.png', I(0.3), I(1.25), I(8.2), I(4.4), klasor=UYG_SEKIL)
+kart(s, I(8.75), I(1.4), I(4.15), I(1.6), '10⁻¹⁰ → 10⁻² ayrışma süresi', U['UygAyrYazar'] + ' → ' + U['UygAyrYeni'],
+     'zaman birimi (yazar → yeni)', KIRMIZI)
+kart(s, I(8.75), I(3.2), I(4.15), I(1.6), 'Kısalma', '≈ %38', 'Lyapunov zamanındaki %41 ile uyumlu', KIRMIZI)
+maddeler(s, I(0.6), I(5.8), I(12.3), I(1.2), [
+    [('Seçilen geçiş süresi Tg = 300: ', {'kalin': True}),
+     ('yeni noktada yakın anahtarlar dizi üretilmeden önce tamamen ayrışmış oluyor; yazarın noktasında bu süre yetmiyor (≈ 1.6 kat uzun olmalı)', {})],
+], boyut=16)
+metin_kutusu(s, I(8.75), I(5.0), I(4.15), I(0.7), '→ “Daha güçlü kaos” bulgusunun somut karşılığı',
+             boyut=15, kalin=True, renk=LACIVERT)
+
 # ---------------------------------------------------------------- 20 SONUC
 s = yeni_slayt('Sonuçlar')
 kart(s, I(0.6), I(1.4), I(3.9), I(1.65), 'Yeni çalışma noktası', 'a = 3.00, b = 0.35', 'yazar: a = 2.90, b = 0.25', KIRMIZI)
@@ -666,8 +828,10 @@ maddeler(s, I(0.6), I(3.35), I(12.2), I(3.6), [
     [('Kısa Lyapunov hesabı geçici kaosu “güçlü kaos” gibi gösterebiliyor → ', {}),
      ('uzun süreli sınırlılık testi şart', {'kalin': True})],
     [('“Daha yüksek parametre” yönünün bir sınırı var: ', {}), ('a ≳ 20’de tüm yörüngeler ıraksıyor', {'kalin': True})],
-    [('Devam: ', {'kalin': True}), ('D₂’nin gömme (embedding) ile tek değişkenden doğrulanması, hayalet bölge analizi', {'renk': GRI})],
-], boyut=17, aralik_pt=7)
+    [('Uygulama: ', {'kalin': True}), ('görüntü şifreleme; entropi ' + U['UygEntC'] + ', NPCR %' + U['UygNPCR'] +
+     ', yakın anahtarlar %38 daha hızlı ayrışıyor', {})],
+    [('Devam: ', {'kalin': True}), ('D₂’nin gömme (embedding) ile doğrulanması, hayalet bölge analizi, şifrenin kriptanalizi', {'renk': GRI})],
+], boyut=16, aralik_pt=6)
 notlar(s, 'Özetle: Denge noktalarının yapısını analitik olarak çıkardım, yazarın sonuçlarını yeniden üreterek '
           'kodlarımı doğruladım. 4131 noktalık harita kaotik bölgenin dar bir hilal olduğunu ve en güçlü kaosun iki '
           'parametre birlikte artırıldığında elde edildiğini gösterdi. Kısa hesapların geçici kaosu güçlü kaos gibi '
@@ -685,17 +849,11 @@ metin_kutusu(s, I(0.8), I(2.0), I(11.7), I(1.3), 'Teşekkürler', boyut=54, renk
 metin_kutusu(s, I(0.8), I(3.25), I(11.7), I(0.8), 'Sorularınız?', boyut=28,
              renk=RGBColor(0xDD, 0xE5, 0xF0), hiza=PP_ALIGN.CENTER)
 metin_kutusu(s, I(0.8), I(4.8), I(11.7), I(1.4),
-             ['Kodlar ve rapor: github.com/Salimhankizilirmak/Kaotik',
+             ['Kodlar, rapor ve uygulama: github.com/Salimhankizilirmak/Kaotik',
               'Salimhan KIZILIRMAK · 260413017'],
              boyut=18, renk=RGBColor(0xB8, 0xC7, 0xDB), hiza=PP_ALIGN.CENTER, aralik=1.4)
 notlar(s, 'Dinlediğiniz için teşekkür ederim. Sorularınız varsa cevaplamaya hazırım. Tüm kodlar ve rapor GitHub '
           'deposunda; run_all.m çalıştırılınca bütün şekiller ve sayılar yeniden üretiliyor.')
-
-# Konusmaci notlari: sunum_metni.py'deki sade konusma metni kullanilir
-from sunum_metni import METIN
-assert len(METIN) == len(prs.slides)
-for sl, (baslik, sure, goster, metin) in zip(prs.slides, METIN):
-    notlar(sl, '[%s · %s]\nGöster: %s\n\n%s' % (baslik, sure, goster, metin))
 
 prs.save(CIKTI)
 print('Kaydedildi:', CIKTI, '-', len(prs.slides), 'slayt')
