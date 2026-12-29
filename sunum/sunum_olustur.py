@@ -691,5 +691,11 @@ metin_kutusu(s, I(0.8), I(4.8), I(11.7), I(1.4),
 notlar(s, 'Dinlediğiniz için teşekkür ederim. Sorularınız varsa cevaplamaya hazırım. Tüm kodlar ve rapor GitHub '
           'deposunda; run_all.m çalıştırılınca bütün şekiller ve sayılar yeniden üretiliyor.')
 
+# Konusmaci notlari: sunum_metni.py'deki sade konusma metni kullanilir
+from sunum_metni import METIN
+assert len(METIN) == len(prs.slides)
+for sl, (baslik, sure, goster, metin) in zip(prs.slides, METIN):
+    notlar(sl, '[%s · %s]\nGöster: %s\n\n%s' % (baslik, sure, goster, metin))
+
 prs.save(CIKTI)
 print('Kaydedildi:', CIKTI, '-', len(prs.slides), 'slayt')
